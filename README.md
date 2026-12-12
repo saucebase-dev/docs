@@ -4,7 +4,7 @@ This repository contains the comprehensive documentation for [Saucebase](https:/
 
 ## 🌐 Live Documentation
 
-**→ https://saucebase-dev.github.io/docs/**
+**→ https://docs.saucebase.dev/**
 
 ## 🚀 Development
 
@@ -25,7 +25,7 @@ npm install
 npm start
 ```
 
-This starts the development server at `http://localhost:3000/docs/`. Changes are reflected live without restarting the server.
+This starts the development server at `http://localhost:3000/`. Changes are reflected live without restarting the server.
 
 ### Build
 

@@ -1,76 +1,183 @@
 ---
 title: Themes
-description: Visual theme editor for designing and baking your app's look and feel
+description: A visual theme editor for your app's colors, fonts, radius, and shadows, baked into CSS, plus a theme for the admin panel.
 ---
 
-# Themes Module
+import { Screenshot } from '@site/src/components/Screenshot';
 
-The Themes module gives you a visual editor for designing your app's colors, fonts, border radius, and shadows. Once you're happy with a design, you bake it into a CSS file and ship it — no runtime overhead, no database.
+# Themes
 
-:::note Developer tool
-The theme editor is intended for the SaaS developer/owner, not end users. You design once, apply, rebuild, and it's done.
-:::
+## Introduction
 
-![Themes panel showing the visual editor with color pickers and font selectors](</screenshot/themes/theme-panel.png>)
+The Themes module gives you a visual editor for your app's look: colors, fonts, corner radius, and shadows, in light and dark mode. You design a theme in the browser, then bake it into `resources/css/theme.css` and commit it. Your users get plain CSS. Your app's theme needs no database and adds no runtime cost.
 
-## What you get
+What you get:
 
-- **Built-in themes** — including beetroot, bento-box, blue-lotus, blueberry, coffee, hotdog, kiwi, lollipop, mango, pizza, sushi, tangerine, tomato, and the default Saucebase theme
-- **Visual editor (ThemePanel)** — a floating panel on every page for live editing colors, fonts, border radius, and shadows
-- **Dark and light mode** — every theme defines both; switch between them while editing
-- **Per-field mode sync** — lock a field to keep the same value in both modes, or edit each mode independently
-- **Theme picker** — animated ripple transition when switching between built-in themes
-- **Custom themes** — save your tweaks as a new named theme; edit and delete them from the panel. Custom themes are stored in `storage/app/themes/` as JSON files
-- **No database** — themes are JSON files committed to your repo; the final output is baked CSS
+- **A theme editor**: a side panel on every page, with a live preview
+- **Built-in themes** to use as they are or to start from
+- **Light and dark mode** in every theme
+- **Color picker** with the Tailwind palette, and an eyedropper in browsers that support it
+- **Google Fonts**, loaded on demand while you edit
+- **Shadow and radius scales** computed from a few base values
+- **Your own themes**, saved as JSON files
+- **Set as default**: bake a theme into `theme.css` from the editor or the command line
+- **Admin theme**: colors, font, and radius for the admin panel
+- **Vue and React**
+
+The editor is a tool for you, the developer. It is not meant for your end users.
+
+<Screenshot src="modules/themes/theme-editor-home" alt="The theme editor open on the home page" />
 
 ## Installation
 
 ```bash
-composer require saucebase/themes
+php artisan saucebase:module-install themes
+npm install && npm run build
+```
+
+There are no module-specific steps. See [Modules](../core/modules.md) for how installing works.
+
+To add a staff account that only sees the admin theme settings, seed the `showcase` state:
+
+```bash
+php artisan modules:seed --module=themes --state=showcase
+```
+
+The account is `themes@saucebase.dev`. It signs in with the `DEMO_PASSWORD` from your `.env`.
+
+## Configuration
+
+By default, the editor is on when `APP_ENV` is `local`, and off everywhere else. Two `.env` variables change that:
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `THEMES_ENABLED` | `true` in `local`, else `false` | Shows the editor on every page |
+| `THEMES_WRITABLE` | `true` in `local`, else `false` | Lets the editor save and delete themes and use **Set as default**. Works only while `THEMES_ENABLED` is on too; otherwise those requests return a 404. |
+
+The config keys are `themes.enabled` and `themes.writable`, in `modules/themes/config/config.php`.
+
+| Where | Typical setting | What the editor can do |
+| --- | --- | --- |
+| Your machine | defaults | Everything |
+| A public demo | `THEMES_ENABLED=true`, `THEMES_WRITABLE=false` | Preview only. Each visitor's chosen theme is remembered in their browser. Save, Delete, and **Set as default** are hidden, and **How to use this theme** shows the `saucebase:theme:apply` command instead. |
+| Production | defaults | Hidden. Users see your committed `theme.css`. |
+
+:::danger
+The Themes module is a local design tool. Keep `THEMES_WRITABLE` off on any server the public can reach. When both flags are on, anyone can call the save routes and rewrite `theme.css`. The routes do not check who is signed in.
+:::
+
+## Usage
+
+### Designing a theme
+
+Open any page of your app and click the palette button on the right edge of the screen. The **Theme customizer** panel opens.
+
+1. **Pick a theme** at the top to start from. The page changes right away.
+2. **Edit the fields** in each group: Brand, Surfaces, Semantic, Typography, Borders & Focus, Shape, Shadow, Sidebar, and Chart.
+3. **Switch between light and dark mode** to edit each one. Click the link icon on a field to keep the same value in both modes.
+4. **Save** your work. **Save** updates a theme you created. **Save as** creates a new theme with a name you choose.
+
+The theme you pick is remembered in your browser (`localStorage`). **Reset theme** drops your changes and goes back to the default theme.
+
+You cannot change or delete the built-in themes from the panel (only **Set as default** rewrites the **Default** theme).
+
+Themes you save are JSON files in `storage/app/themes/`, and you can delete them from the panel. **Save as** refuses a name that is already taken, built-in names included.
+
+### Making a theme the default
+
+When you like a theme, click **Set as default** in the panel. The module then:
+
+- writes the theme's CSS variables into `resources/css/theme.css`,
+- replaces the editor's **Default** theme (`modules/themes/resources/themes/default.json`) with it,
+- keeps the previous default in `storage/app/themes/default.json.backup`.
+
+Commit both files, then build your assets. Every user now gets this theme, with the editor on or off.
+
+Themes you save stay on your machine: Laravel's `storage/app/.gitignore` keeps `storage/app/themes/` out of git. So always set the default locally and commit `theme.css`. Do not apply themes on the server.
+
+You can also set the default from the command line:
+
+```bash
+php artisan saucebase:theme:apply coffee
 npm run build
 ```
 
-## Using the editor
+The argument is the theme's file name without `.json`, which is also its `name`. The command looks in `storage/app/themes/` first, then in `modules/themes/resources/themes/`. Unlike the panel, it only writes `theme.css`, not `default.json`, so the editor's **Default** entry keeps the old theme until you use **Set as default**.
 
-After installation, a palette icon appears in the **bottom-right corner** of every page. Click it to open the ThemePanel.
+The built-in themes are `default`, `beetroot`, `bento-box`, `blue-lotus`, `blueberry`, `coffee`, `hotdog`, `kiwi`, `lollipop`, `mango`, `pizza`, `sushi`, `tangerine`, and `tomato`.
 
-From the panel you can:
+:::warning Fonts in production
+The editor loads Google Fonts while you edit, but `theme.css` only names the font. Your app ships three fonts in `resources/css/app.css`: Outfit, Source Serif 4, and JetBrains Mono. If your default theme uses another font, add it the same way: install its `@fontsource-variable` package and add an `@font-face` rule like the ones in `app.css`. Otherwise, users see a fallback font.
+:::
 
-1. **Pick a theme** — use the theme picker at the top to switch between built-in themes. Changes preview instantly.
-2. **Edit fields** — adjust colors, fonts, border radius, and shadow settings using the controls in each group.
-3. **Sync modes** — click the lock icon on any field to keep the same value in light and dark mode. Click it again to edit them independently.
-4. **Save your work** — use the **Save** dropdown to update the current theme or create a new one with a custom name.
+### How a theme is stored
 
-## Applying a theme to your app
+Each theme is a JSON file with three groups of CSS variables:
 
-The editor is for designing. When you're ready to make a theme the default for your app, bake it into CSS:
+| Group | Holds |
+| --- | --- |
+| `cssVars.theme` | Everything that is the same in both modes: fonts, spacing, radius, tracking, shadow size and offset, and their computed scales |
+| `cssVars.light` | Colors, `shadow-color`, and `shadow-opacity` for light mode |
+| `cssVars.dark` | The same for dark mode, plus the dark shadow scale |
+
+```json title="storage/app/themes/my-brand.json"
+{
+    "name": "my-brand",
+    "title": "My brand",
+    "cssVars": {
+        "theme": { "font-sans": "Outfit, sans-serif", "radius": "0.75rem" },
+        "light": { "primary": "oklch(0.55 0.2 260)", "background": "oklch(1 0 0)" },
+        "dark": { "primary": "oklch(0.7 0.15 260)", "background": "oklch(0.15 0 0)" }
+    }
+}
+```
+
+You rarely write this by hand. The editor writes the full file for you, including the shadow, radius, and tracking scales.
+
+## Customizing
+
+The module is yours to change. The panel is added through core's `app::page.before` slot, so you do not edit any layout.
+
+| To change | Edit |
+| --- | --- |
+| The editor panel | `ThemePanel` in `modules/themes/resources/js/components/` |
+| The editable fields, their groups, and limits | `themeFields()` in `modules/themes/resources/js/lib/fields.ts` |
+| How shadows, radius, and tracking scales are computed | `modules/themes/resources/js/lib/theme.ts` |
+| The fonts offered in the font picker | `modules/themes/resources/fonts/sans.json`, `serif.json`, `mono.json` |
+| The built-in themes | `modules/themes/resources/themes/*.json` |
+
+The logic in `resources/js/lib/` is plain TypeScript, shared by the Vue and React panels.
+
+## Admin panel
+
+The module also themes the admin panel. Open **Settings → Admin theme**:
+
+| Setting | Description |
+| --- | --- |
+| Palette | **Neutral** (the admin panel's own colors), one of the built-in themes, or **Custom** |
+| Primary, Base, Danger, Warning, Success, Info | Shown when you pick **Custom**. One color each. The module builds the full shade range from it. Empty means the default. |
+| Font | A font for the admin panel. Empty means the default (Inter). |
+| Corner radius | A CSS length in `px`, `rem`, or `em`, like `0.5rem`. Empty means the default. |
+
+<Screenshot src="modules/themes/admin-theme-settings" alt="Admin panel theme settings" />
+
+**Reset to defaults** clears all of them. The admin theme is stored in the database, separate from `theme.css`, and applies on the next page load, with no build step.
+
+To open this page, a user needs two permissions: `access admin panel` to enter the panel, and `manage themes`. The module creates `manage themes` on install but gives it to nobody. Users with the `admin` role pass every check. To give both permissions to another role, run this in a seeder (or `php artisan tinker`) after `modules:seed` has created the permission:
+
+```php
+use Spatie\Permission\Models\Role;
+
+Role::findOrCreate('themes editor')->syncPermissions(['access admin panel', 'manage themes']);
+```
+
+The editor on your app's pages does not use this permission: `THEMES_ENABLED` and `THEMES_WRITABLE` control it. See [Authorization](../core/authorization.md).
+
+## Testing notes
 
 ```bash
-php artisan saucebase:theme:apply {theme-id}
-npm run build
+php artisan test modules/themes/tests
+npx playwright test --project="@themes*"
 ```
 
-Replace `{theme-id}` with the theme name, for example `coffee` or `default`. This writes the theme's CSS variables into `resources/css/theme.css`, which Vite includes in your build. Every user gets the baked theme without any JavaScript overhead.
-
-To see available themes:
-
-```bash
-ls modules/themes/resources/themes/
-```
-
-## Disabling the editor
-
-The ThemePanel is enabled by default. Set `THEMES_ENABLED=false` in your `.env` to hide it — typically once you've settled on a theme and are ready for production.
-
-```env
-THEMES_ENABLED=false
-```
-
-When disabled, the panel is not rendered and no theme data is sent to the frontend.
-
-## Testing
-
-```bash
-php artisan test --testsuite=Modules --filter=Themes
-npx playwright test --project="@Themes*"
-```
+The theme logic in `resources/js/lib/` has Vitest tests, which run with your app's `npm run test:unit` (see [Running frontend unit tests](../development/testing.md#running-frontend-unit-tests)).
