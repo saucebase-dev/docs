@@ -1,721 +1,202 @@
+---
+title: Troubleshooting
+description: Fixes for common problems in a Saucebase app, from missing assets and sign-in pages to Docker, queues and tests.
+---
+
 # Troubleshooting
 
-This guide covers common issues you might encounter while working with Saucebase and their solutions.
+## Introduction
 
-## Installation Issues
+This page lists problems people often hit in a Saucebase app, with the fix for each. Find your error message or symptom, then follow the steps.
 
-### Docker Containers Won't Start
+If your app runs in Docker, run the `php artisan` and `composer` commands below inside the container (`docker compose exec app php artisan …`). Tests are the exception: run them on your machine (see [Testing](../development/testing.md)).
 
-**Symptom**: `docker compose up -d` fails or containers exit immediately
+## Installing modules
 
-**Solutions**:
+### `npm ci` says the lockfile is out of date
+
+Modules are npm workspaces, so a new module can add npm packages. After you install a module, run `npm install` so `package-lock.json` lists them, then commit the lockfile.
+
+## Pages and assets
+
+### "Vite manifest not found" or "Unable to locate file in Vite manifest"
+
+The app reads its JavaScript and CSS from the last build. The same fix applies when your change doesn't show. After you install a module, add a page or change frontend code, build again, or run the Vite dev server while you work:
 
 ```bash
-# Check container status
-docker compose ps
-
-# View container logs
-docker compose logs app
-docker compose logs mysql
-docker compose logs nginx
-
-# Restart all services
-docker compose down
-docker compose up -d --wait
-
-# Rebuild containers (if configuration changed)
-docker compose down
-docker compose build --no-cache
-docker compose up -d --wait
+npm run build      # once
+npm run dev        # live, while you work
 ```
 
-**Common causes**:
-- Port conflicts (3306, 6379, 8025, 80, 443 already in use)
-- Insufficient Docker resources (increase memory/CPU in Docker settings)
-- Corrupted volumes (remove with `docker compose down -v`)
+PHPUnit tests that render pages also need a build. They always use the build, never the dev server.
 
-### MySQL Connection Refused
+### A new language or translation doesn't show
 
-**Symptom**: `SQLSTATE[HY000] [2002] Connection refused`
+The frontend bundles the `lang/*.json` files when it builds. Run `npm run build` (or restart `npm run dev`) after you add a language or change a translation.
 
-**Solution**: Wait for MySQL to be ready (takes 10-30 seconds on first start)
+A new language also has to be turned on. In the admin panel, open **Localization** and tick it under **Available languages**. See [Translations](../core/translations.md).
 
-```bash
-# Check MySQL status
-docker compose ps mysql
+### Pages are not rendered on the server
 
-# Wait for MySQL to be healthy
-docker compose up -d --wait
-
-# View MySQL logs
-docker compose logs -f mysql
-
-# Test connection manually
-docker compose exec mysql mysql -u root -p
-```
-
-### SSL Certificate Errors
-
-**Symptom**: Browser shows "NET::ERR_CERT_AUTHORITY_INVALID"
-
-**Solution**: Trust the self-signed certificate
-
-**macOS**:
-```bash
-# Trust the certificate
-sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain docker/ssl/app.pem
-```
-
-**Linux**:
-```bash
-# Copy certificate to trusted store
-sudo cp docker/ssl/app.pem /usr/local/share/ca-certificates/saucebase.crt
-sudo update-ca-certificates
-```
-
-**Windows**:
-- Double-click `docker/ssl/app.pem`
-- Click "Install Certificate"
-- Select "Local Machine"
-- Choose "Place all certificates in the following store" → "Trusted Root Certification Authorities"
-
-### Composer Install Fails
-
-**Symptom**: `composer install` shows errors
-
-**Solutions**:
+With Herd or Lerd and built assets, server-side rendering only works while the SSR server runs. Start it, or run `npm run dev`, which renders on the server in development:
 
 ```bash
-# Update Composer to latest version
-composer self-update
-
-# Clear Composer cache
-composer clear-cache
-
-# Install with verbose output
-composer install -vvv
-
-# Skip platform requirements (if using Docker)
-composer install --ignore-platform-reqs
-```
-
-## Module Issues
-
-### Module Not Found
-
-**Symptom**: `Class 'Modules\Auth\...' not found`
-
-**Solutions**:
-
-```bash
-# 1. Verify module is installed
-php artisan modules:list
-
-# 2. Regenerate autoload files
-composer dump-autoload
-
-# 3. Clear all caches
-php artisan optimize:clear
-php artisan modules:clear
-
-# 4. Verify module directory exists
-ls -la modules/auth
-
-# 5. Rebuild frontend assets
-npm run build
-```
-
-### Module Routes Not Working (404)
-
-**Symptom**: Module routes return 404
-
-**Solutions**:
-
-```bash
-# 1. Verify the module is installed
-php artisan modules:list
-
-# 2. Check extra.laravel.providers in the module's composer.json
-cat modules/auth/composer.json
-
-# 3. Clear route cache
-php artisan route:clear
-
-# 4. List all routes to verify
-php artisan route:list | grep auth
-
-# 5. Restart Laravel server
-# If using: php artisan serve
-# Press Ctrl+C and restart
-```
-
-### Module Migrations Not Running
-
-**Symptom**: Module database tables don't exist
-
-**Solutions**:
-
-```bash
-# Run all pending migrations (includes module migrations)
-php artisan migrate
-
-# Check migration status
-php artisan migrate:status
-
-# Refresh all migrations (CAUTION: destroys data)
-php artisan migrate:fresh --seed
-```
-
-### Module Assets Not Loading
-
-**Symptom**: Module CSS/JS not working
-
-**Solutions**:
-
-```bash
-# 1. Rebuild frontend assets
-npm run build
-
-# 2. Clear Laravel caches
-php artisan optimize:clear
-
-# 3. Clear module discovery cache
-php artisan modules:clear
-
-# 4. Check module vite.config.js exists
-cat modules/auth/vite.config.js
-
-# 5. Restart Vite dev server
-# Press Ctrl+C and run:
-npm run dev
-```
-
-## Frontend Issues
-
-### Vite Dev Server Won't Start
-
-**Symptom**: `npm run dev` fails
-
-**Solutions**:
-
-```bash
-# Clear node_modules and reinstall
-rm -rf node_modules package-lock.json
-npm install
-
-# Clear Vite cache
-rm -rf node_modules/.vite
-
-# Check for port conflicts (default: 5173)
-lsof -i :5173
-# Kill process if needed:
-kill -9 <PID>
-
-# Run with verbose logging
-npm run dev -- --debug
-```
-
-### Hot Module Replacement (HMR) Not Working
-
-**Symptom**: Changes don't reflect without full page reload
-
-**Solutions**:
-
-```bash
-# 1. Restart Vite dev server
-# Press Ctrl+C and run:
-npm run dev
-
-# 2. Check VITE_DEV_SERVER_URL in .env
-# Should be: VITE_DEV_SERVER_URL=https://localhost:5173
-
-# 3. Clear browser cache
-# Chrome: Cmd/Ctrl + Shift + R
-
-# 4. Verify SSL certificate is trusted
-
-# 5. Check Vite config for HMR settings
-cat vite.config.js
-```
-
-### Inertia Page Not Found
-
-**Symptom**: `Inertia page component not found`
-
-**Solutions**:
-
-```bash
-# 1. Check page file exists
-ls -la resources/js/pages/Dashboard.vue
-ls -la modules/auth/resources/js/pages/Login.vue
-
-# 2. Rebuild assets
-npm run build
-
-# 3. Clear Laravel caches
-php artisan optimize:clear
-
-# 4. Verify namespace syntax for module pages
-# Use: Inertia::render('Auth::Login')
-# Not: Inertia::render('modules/Auth/Login')
-
-# 5. Check for typos in page name
-# Names are case-sensitive!
-```
-
-### TypeScript Errors
-
-**Symptom**: Type errors in IDE or build failures
-
-**Solutions**:
-
-```bash
-# Generate fresh types
-php artisan ziggy:generate
-
-# Restart TypeScript server (VS Code)
-# Cmd/Ctrl + Shift + P → "TypeScript: Restart TS Server"
-
-# Check tsconfig.json paths
-cat tsconfig.json
-
-# Install missing type definitions
-npm install --save-dev @types/node
-```
-
-## Build & Deployment Issues
-
-### Production Build Fails
-
-**Symptom**: `npm run build` shows errors
-
-**Solutions**:
-
-```bash
-# Clear all caches
-rm -rf node_modules/.vite
-rm -rf public/build
-npm run build
-
-# Check for TypeScript errors
-npx tsc --noEmit
-
-# Run linter
-npm run lint
-
-# Check for missing dependencies
-npm install
-```
-
-### SSR Build Fails
-
-**Symptom**: `npm run build:ssr` fails
-
-**Solutions**:
-
-```bash
-# 1. Clear SSR cache
-rm -rf bootstrap/ssr
-
-# 2. Rebuild with verbose output
-npm run build -- --debug
-
-# 3. Check for SSR-incompatible code
-# Look for: window, document, localStorage access
-# These need to be wrapped in: if (typeof window !== 'undefined')
-
-# 4. Restart Inertia SSR server
-php artisan inertia:stop-ssr
 php artisan inertia:start-ssr
 ```
 
-### Assets Not Loading in Production
+The SSR server keeps the bundle it loaded when it started. After each `npm run build`, stop it (`php artisan inertia:stop-ssr`) and start it again.
 
-**Symptom**: CSS/JS files return 404 in production
-
-**Solutions**:
+On Docker, the `ssr` container renders pages from the last build. While `npm run dev` runs, pages render in the browser only, because PHP in the container can't reach Vite on your machine. To check server-side rendering, stop `npm run dev`, build, then start (or restart) the container:
 
 ```bash
-# 1. Build assets for production
 npm run build
-
-# 2. Check public/build directory exists
-ls -la public/build
-
-# 3. Verify APP_ENV in .env
-# Should be: APP_ENV=production
-
-# 4. Check ASSET_URL in .env (if using CDN)
-
-# 5. Clear application cache
-php artisan optimize
+docker compose up -d ssr          # first time
+docker compose restart ssr        # after later builds
 ```
 
-## Database Issues
+See [Server-side rendering](../core/ssr.md).
 
-### Migrations Fail
+## Signing in
 
-**Symptom**: `php artisan migrate` shows errors
+### `/dashboard` or `/admin` returns 404
 
-**Solutions**:
+Core has no sign-in page. Until a module adds a `login` route, pages for signed-in users return 404 to guests. Install the [auth module](../modules/auth.md):
 
 ```bash
-# Check database connection
-php artisan db:show
-
-# View migration status
-php artisan migrate:status
-
-# Roll back last migration
-php artisan migrate:rollback
-
-# Fresh migrate (CAUTION: destroys data)
-php artisan migrate:fresh
-
-# Seed database
-php artisan db:seed
-
-# Check for SQL syntax errors in migration files
+php artisan saucebase:module-install auth
+npm install && npm run build
 ```
 
-### Database Connection Timeout
+### `/admin` returns 403
 
-**Symptom**: `SQLSTATE[HY000] [2002] Operation timed out`
-
-**Solutions**:
+Your account doesn't have the `access admin panel` permission. Make it an admin, which passes every check:
 
 ```bash
-# 1. Check database is running
-docker compose ps mysql
-
-# 2. Verify DB credentials in .env
-DB_HOST=mysql       # Use container name when in Docker
-DB_PORT=3306
-DB_DATABASE=saucebase
-DB_USERNAME=root
-DB_PASSWORD=secret
-
-# 3. Test database connection
-docker compose exec app php artisan tinker
->>> DB::connection()->getPdo();
-
-# 4. Restart database container
-docker compose restart mysql
+php artisan auth:make-admin you@example.com
 ```
 
-## Performance Issues
+This replaces the account's other roles with `admin`.
 
-### Slow Page Loads
+### Which demo account and password?
 
-**Symptom**: Pages take several seconds to load
-
-**Solutions**:
+Demo accounts exist only after you load the sample content (the showcase state). Every demo account uses the password saved as `DEMO_PASSWORD` in `.env`. To list the accounts the installed modules declare:
 
 ```bash
-# 1. Enable query logging to find slow queries
-# Add to AppServiceProvider boot():
-DB::enableQueryLog();
-
-# 2. Check for N+1 query problems
-# Add to AppServiceProvider boot(): Model::preventLazyLoading(! app()->isProduction());
-
-# 3. Cache configuration
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
-
-# 4. Enable OPcache in production
-# Check: php -i | grep opcache
-
-# 5. Use Redis for cache/sessions
-# Already configured in .env
+php artisan modules:demo-accounts
 ```
 
-### Memory Limit Exceeded
+To load the sample content, run `task db:reset:showcase`. It erases all data first. See [Modules](../core/modules.md) for seed states.
 
-**Symptom**: `PHP Fatal error: Allowed memory size exhausted`
+## Database
 
-**Solutions**:
+### SQLite: "database is locked"
 
-```bash
-# Temporarily increase memory limit
-php -d memory_limit=512M artisan command
+The Herd, Lerd and native setups use SQLite, which allows one writer at a time. When a request and a queue worker write at the same moment, one of them can fail with this error. In `config/database.php`, under `sqlite`, set:
 
-# Permanently increase in php.ini
-# memory_limit = 256M
-
-# Or set in .env (Laravel specific commands)
-# Add to bootstrap/app.php:
-ini_set('memory_limit', '256M');
-
-# Optimize composer autoloader
-composer dump-autoload --optimize
+```php title="config/database.php"
+'journal_mode' => 'wal',
+'transaction_mode' => 'IMMEDIATE',
 ```
 
-## Testing Issues
+With `wal`, reads no longer block writes. With `IMMEDIATE`, a transaction takes the write lock when it starts, so it waits for the other writer instead of failing halfway. The Docker setup uses MySQL and isn't affected.
 
-### PHPUnit Tests Fail
+## Docker
 
-**Symptom**: `php artisan test` shows failures
+### A `.env` change has no effect
 
-**Solutions**:
+Docker Compose passes the values listed under `environment:` in `docker-compose.yml` (such as the `DB_*` settings and `APP_KEY`) to the containers when they start, and those win over the `.env` file inside the app. Recreate the containers after you change them:
 
 ```bash
-# Run with verbose output
-php artisan test --testsuite=Feature --verbose
-
-# Clear test cache
-php artisan test:clear
-
-# Check test database configuration
-cat phpunit.xml
-# Should use: DB_DATABASE=:memory: (SQLite)
-
-# Run specific test
-php artisan test --filter testUserCanLogin
-
-# Check for environment-specific issues
-cat .env.testing
+docker compose up -d --wait --force-recreate
 ```
 
-### Playwright Tests Fail
+### "getaddrinfo for mysql failed"
 
-**Symptom**: `npm run test:e2e` shows errors
-
-**Solutions**:
+You ran an Artisan command on your machine. In `.env`, `DB_HOST=mysql` is the name of the database container, which only exists inside Docker. Run the command in the container, or through Task, which adds the prefix for you:
 
 ```bash
-# Install/update browsers
-npx playwright install
-
-# Run in headed mode to see what's happening
-npm run test:e2e:headed
-
-# Run in debug mode
-npm run test:e2e:debug
-
-# Check Playwright config
-cat playwright.config.ts
-
-# View test report
-npm run test:e2e:report
-
-# Clear test artifacts
-rm -rf test-results playwright-report
+docker compose exec app php artisan migrate
+task artisan -- migrate
 ```
 
-## Cache Issues
+### A port is already in use
 
-### Stale Configuration
+Docker reports "port is already allocated": another app on your machine uses the port. Change the port in `.env`, then recreate the containers. If you change `APP_PORT` or `APP_HTTPS_PORT`, update `APP_URL` to match:
 
-**Symptom**: Configuration changes not taking effect
+| Variable | Default |
+| --- | --- |
+| `APP_PORT` | `80` |
+| `APP_HTTPS_PORT` | `443` |
+| `FORWARD_DB_PORT` | `3306` |
+| `FORWARD_REDIS_PORT` | `6379` |
+| `FORWARD_MAILPIT_PORT` | `1025` |
+| `FORWARD_MAILPIT_DASHBOARD_PORT` | `8025` |
 
-**Solutions**:
+## Queues and mail
+
+### Jobs or scheduled tasks never run
+
+Jobs wait in the queue until a worker runs them. Start one:
+
+| Setup | Run |
+| --- | --- |
+| Native | `composer dev` runs a queue worker. Add `task schedule` for scheduled tasks |
+| Herd | `task workers` (queue worker and scheduler) beside `npm run dev` |
+| Lerd | The installer starts both, unless you answered no. Start them with `lerd queue:start` and `lerd schedule:start`. After you change a job, run `php artisan queue:restart` |
+| Docker | The `queue` container runs a worker. Add `task schedule` for scheduled tasks. After you change a job, run `docker compose restart queue` |
+
+### Emails never arrive
+
+In development, emails don't leave your machine:
+
+- **Native, Herd and Lerd:** `MAIL_MAILER=log` writes each email to `storage/logs/laravel.log`.
+- **Docker:** emails go to Mailpit. Open `http://localhost:8025` (or the port in `FORWARD_MAILPIT_DASHBOARD_PORT`).
+
+Many emails are sent by queued jobs, so check that a queue worker runs too.
+
+## Tests
+
+### PHPUnit tests use my app's database
+
+You cached the configuration (`php artisan config:cache`). A cached config ignores `phpunit.xml`, so the tests run against your app's database, and `RefreshDatabase` wipes it. Clear the cache before you run tests, or use `composer test`, which clears it for you:
 
 ```bash
-# Clear all caches
-php artisan optimize:clear
-
-# Or clear specific caches
 php artisan config:clear
-php artisan route:clear
-php artisan view:clear
-php artisan cache:clear
-
-# In production, re-cache after clearing
-php artisan optimize
-```
-
-### Redis Connection Issues
-
-**Symptom**: `Connection refused [tcp://127.0.0.1:6379]`
-
-**Solutions**:
-
-```bash
-# Check Redis is running
-docker compose ps redis
-
-# Test Redis connection
-docker compose exec redis redis-cli ping
-# Should return: PONG
-
-# Verify Redis settings in .env
-REDIS_HOST=redis    # Use container name
-REDIS_PORT=6379
-
-# Restart Redis
-docker compose restart redis
-
-# Flush Redis cache
-docker compose exec redis redis-cli FLUSHALL
-```
-
-## Authentication Issues
-
-### Login Redirect Loop
-
-**Symptom**: Redirects to login page repeatedly
-
-**Solutions**:
-
-```bash
-# 1. Check session driver in .env
-SESSION_DRIVER=redis
-
-# 2. Clear sessions
-php artisan session:flush
-
-# 3. Check authentication middleware
-# Verify routes have correct middleware
-
-# 4. Clear browser cookies
-
-# 5. Check APP_URL matches actual URL
-# APP_URL=https://localhost
-```
-
-### Social Login Not Working
-
-**Symptom**: OAuth providers return errors
-
-**Solutions**:
-
-```bash
-# 1. Verify OAuth credentials in .env
-GOOGLE_CLIENT_ID=your-client-id
-GOOGLE_CLIENT_SECRET=your-client-secret
-
-# 2. Check redirect URLs in OAuth provider
-# Must match: https://localhost/auth/google/callback
-
-# 3. Enable OAuth providers in config
-cat config/services.php
-
-# 4. Clear config cache
-php artisan config:clear
-
-# 5. Check SSL certificate is valid
-```
-
-## Common Error Messages
-
-### "Class not found"
-
-```bash
-# Regenerate autoload
-composer dump-autoload
-
-# Clear bootstrap cache
-rm -rf bootstrap/cache/*.php
-
-# Verify namespace in file matches directory structure
-```
-
-### "Route not defined"
-
-```bash
-# Clear route cache
-php artisan route:clear
-
-# List all routes
-php artisan route:list
-
-# Check route name is correct (case-sensitive)
-
-# Verify route is defined in web.php or module routes
-```
-
-### "View not found"
-
-```bash
-# Clear view cache
-php artisan view:clear
-
-# Verify view file exists
-ls -la resources/views/app.blade.php
-
-# Check view name spelling
-```
-
-### "CSRF token mismatch"
-
-```bash
-# Clear sessions
-php artisan session:flush
-
-# Check @csrf directive in forms
-
-# Verify session driver is working
-cat storage/logs/laravel.log
-
-# Clear browser cookies
-```
-
-## Getting Help
-
-If you're still stuck after trying these solutions:
-
-1. **Check logs**:
-   ```bash
-   # Laravel logs
-   tail -f storage/logs/laravel.log
-
-   # Docker logs
-   docker compose logs -f app
-
-   # Nginx logs
-   docker compose logs -f nginx
-
-   # Real-time logs with Pail
-   php artisan pail --timeout=0
-   ```
-
-2. **Search documentation**: Use the search bar (press `/` key)
-
-3. **Check GitHub issues**: [github.com/saucebase-dev/saucebase/issues](https://github.com/saucebase-dev/saucebase)
-
-4. **Stack Overflow**: Tag questions with `laravel`, `inertiajs`, `vue3`
-
-5. **Laravel Discord**: [discord.gg/laravel](https://discord.gg/laravel)
-
-## Preventive Measures
-
-Avoid common issues by following these practices:
-
-### Daily Development
-
-```bash
-# Start each day with fresh state
-git pull origin main
-composer install
-npm install
-php artisan optimize:clear
-npm run dev
-```
-
-### Before Committing
-
-```bash
-# Run quality checks
-composer analyse
-composer lint
-npm run lint
 php artisan test
 ```
 
-### Production Deployment
+### Playwright: ".env.e2e is missing"
+
+The end-to-end suite runs on its own server and database, set in `.env.e2e`. Create the file:
 
 ```bash
-# Optimize for production
-composer install --no-dev --optimize-autoloader
-npm run build
-php artisan optimize
-php artisan migrate --force
+php artisan playwright:env
 ```
 
-## Next Steps
+### Playwright: "the Playwright process has APP_ENV=…"
 
-- [Configuration](/getting-started/configuration) - Environment setup and configuration
-- [Commands](/development/commands) - All available development commands
-- [Glossary](/reference/glossary) - Technical terms and definitions
+Something put `APP_ENV` into the Playwright process: an exported shell variable, or a config that loads `.env` (`import 'dotenv/config'`). Its values would beat `.env.e2e` and give the test server your app's database, so Playwright refuses to start. Unset the variable (`unset APP_ENV`), and in `playwright.config.ts` read only `.env.e2e`.
+
+### Playwright: "APP_URL in .env.e2e must be http:"
+
+The test server runs `php artisan serve`, which has no HTTPS. Set an `http://` URL, for example with `php artisan playwright:env --force --url=http://localhost:8100`.
+
+### Playwright: "Executable doesn't exist"
+
+Playwright's browser isn't downloaded yet, or Playwright was updated. Download it:
+
+```bash
+npx playwright install chromium
+```
+
+### Playwright: 404 from `/playwright/...`
+
+The testing endpoints only exist in the `e2e` and `testing` environments. Let Playwright start its own server from `.env.e2e`, and don't point the tests at your development server.
+
+### Playwright: tests pass alone but fail together
+
+Playwright tests run in parallel against one database. Look for tests that change the same rows, or use the same email or other unique value. Use new values in each test, and the `credentials` fixture for accounts. To find the failing test, run with one worker:
+
+```bash
+task test:e2e:single
+```
