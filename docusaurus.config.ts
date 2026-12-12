@@ -116,8 +116,8 @@ const config: Config = {
           label: 'Docs',
         },
         {
-          href: 'https://demo.saucebase.dev/',
-          label: 'Demo',
+          href: 'https://saucebase.dev/',
+          label: 'Saucebase',
           position: 'right',
         },
         {
