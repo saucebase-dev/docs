@@ -233,7 +233,7 @@ These docs are a Docusaurus site:
 git clone https://github.com/saucebase-dev/docs.git
 cd docs
 npm install
-npm start                           # http://localhost:3000/docs/
+npm start                           # http://localhost:3000/
 ```
 
 ## Branches and pull requests

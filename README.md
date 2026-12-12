@@ -25,7 +25,7 @@ npm install
 npm start
 ```
 
-This starts the development server at `http://localhost:3000/docs/`. Changes are reflected live without restarting the server.
+This starts the development server at `http://localhost:3000/`. Changes are reflected live without restarting the server.
 
 ### Build
 
