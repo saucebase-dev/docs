@@ -1,173 +1,298 @@
 ---
 title: Auth
-description: Authentication, social login, email verification, and admin impersonation
+description: Login, registration, social login, passkeys, magic links, email verification, password reset, impersonation and user admin.
 ---
 
-# Auth Module
+import { Screenshot } from '@site/src/components/Screenshot';
 
-The Auth module handles everything related to user identity: email/password login, registration, password reset, email verification, OAuth via Google and GitHub, account profile management, and admin impersonation. It is the foundation that all other modules depend on.
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 
-## What you get
+# Auth
 
-- **Login and registration** — standard email/password flows with rate limiting (5 attempts before a temporary lockout)
-- **Magic link login** — passwordless login via a secure, one-time email link (15-minute expiry, single-use, hashed token)
-- **Password reset** — token-based email reset flow
-- **Email verification** — signed links; users can request a resend from the prompt page
-- **Social login (OAuth)** — Google and GitHub via Laravel Socialite. Guests can log in or register; authenticated users can link additional providers to their account
-- **Provider disconnect protection** — a user cannot disconnect their only login method (no password + one social account)
-- **Account profile** — a settings area at `/settings/profile` where users view their details, edit their name and email, upload or remove an avatar, change their password, and manage connected social accounts
-- **Admin panel** — Filament resource at `/admin` to list, create, view, and edit users
-- **User impersonation** — admins can impersonate any user from the admin panel; up to 3 recently impersonated users are shown for quick switching
+## Introduction
+
+The Auth module signs people in and manages who they are. Most other modules need it. You get:
+
+- **Login and registration**, as a page or as a modal over the current page
+- **Social login** with Google and GitHub, and any other [Laravel Socialite](https://laravel.com/docs/socialite) provider you add
+- **Passkeys**: sign in with a fingerprint, face or screen lock
+- **Magic links**: sign in from a link sent by email, with no password
+- **Password reset** and **email verification**
+- **Profile and Security** sections in the settings modal: name, email, avatar, password, connected accounts and passkeys
+- **Login alerts**: an email each time someone signs in to the account
+- **User admin** and **impersonation** in the admin panel
+
+<Screenshot src="modules/auth/auth-login" alt="The sign-in page" />
 
 ## Installation
 
 ```bash
-composer require saucebase/auth
-php artisan migrate
-php artisan modules:seed --module=auth
-npm run build
+php artisan saucebase:module-install auth
+npm install && npm run build
 ```
 
-:::warning
-This module requires a EmailService configured in your app to send the magic link, password reset, and email verification emails. You can use services like Mailgun, SendGrid, or even SMTP for development. Make sure to set up your mail configuration in `.env` before testing these features. For development, you can use [Mailpit](https://mailpit.axllent.org/docs/install/) or [MailHog](https://github.com/mailhog/MailHog). If you are using docker you don't need to worry about this as the default configuration uses MailPit.
+[Installing a module](../core/modules.md) explains what this command does. Then make your own account an admin. Register in the app first, then run:
+
+```bash
+php artisan auth:make-admin you@example.com
+```
+
+Without an email, the command asks for one. The user must exist already. The command replaces the user's roles with `admin`.
+
+:::note
+Password reset, magic links, verification and login alerts send email. Set up mail in `.env` before you test them. In local development, a mail catcher such as Mailpit shows every message.
 :::
 
-**Docker:**
-```bash
-composer require saucebase/auth
-docker compose exec app php artisan migrate
-docker compose exec app php artisan modules:seed --module=auth
-npm run build
-```
+### The user model
 
-### Add the Sociable trait to your User model
-
-This step is required for social login and the connected-accounts display on the profile page to work. Apply the provided patch:
-
-```bash
-git apply modules/auth/patches/user.patch
-```
-
-<details>
-<summary>Manual alternative</summary>
-
-In `app/Models/User.php`, add the import and the trait:
+The install applies `patches/user.patch` to `app/Models/User.php`. If the patch does not apply, because you changed that file, make the change by hand:
 
 ```php title="app/Models/User.php"
+use Laravel\Passkeys\Contracts\PasskeyUser;
+use Laravel\Passkeys\PasskeyAuthenticatable;
 use Modules\Auth\Traits\Sociable;
 
-class User extends Authenticatable
+class User extends Authenticatable implements PasskeyUser
 {
+    use PasskeyAuthenticatable;
     use Sociable;
 }
 ```
 
-</details>
+`Sociable` adds the user's social accounts (`$user->socialAccounts`). `PasskeyAuthenticatable` adds their passkeys.
 
-The trait adds `socialAccounts()`, `connected_providers`, and the disconnect helper to your User model.
+### Choosing settings at install
+
+Four settings can be set during the install with `--set`. For example, an invite-only app:
+
+```bash
+php artisan saucebase:module-install auth --set=auth.registration_enabled=false
+```
+
+The keys are `auth.registration_enabled`, `auth.modal_enabled`, `auth.magic_link_enabled` and `auth.passkeys_enabled`. You can change all of them later in the admin panel.
+
+### Demo data
+
+```bash
+php artisan modules:seed --module=auth --state=showcase
+```
+
+This adds an admin, `chef@saucebase.dev`, and a support account, `support@saucebase.dev`, that only sees user admin and impersonation. Both use the `DEMO_PASSWORD` from `.env`. If it is not set, the command makes one, saves it in `.env` and prints it.
 
 ## Configuration
 
-### Creating an admin user
+### Admin settings
 
-There is no default admin account. After installing and registering, promote your account to admin via the CLI:
+Most options live in the admin panel, under **Settings → Authentication**:
 
-```bash
-php artisan auth:make-admin your@email.com
-```
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Registration | on | Lets people create an account. When off, the register page returns 404 and a new social sign-up shows an error. Existing users can still sign in. |
+| Modal | on | Opens sign-in and sign-up in a modal over the current page, from the header buttons. The `/auth/login` and `/auth/register` pages work either way. |
+| Social providers | none | Which providers from `socialite_providers` (see below) show on the login and register pages. |
+| Magic links | off | Shows a **Login with magic link** link on the login page. |
+| Link expiry | 15 minutes | How long a magic link works. |
+| Passkeys | on | Lets users add passkeys and sign in with them. |
+| Login alerts | off | Emails the user each time someone signs in to their account. |
 
-The command requires the user to already exist — register first via the app, then run the command.
+### Social login
 
-### OAuth (optional)
-
-Social login works out of the box once you set the credentials. Add to `.env`:
-
-```env
-GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
-GOOGLE_CLIENT_SECRET=your-client-secret
-GOOGLE_CLIENT_REDIRECT_URI=/auth/socialite/google/callback
-
-GITHUB_CLIENT_ID=your-client-id
-GITHUB_CLIENT_SECRET=your-client-secret
-GITHUB_CLIENT_REDIRECT_URI=/auth/socialite/github/callback
-```
-
-Create OAuth apps here:
-- **Google** — [Google Cloud Console](https://console.cloud.google.com/) → APIs & Services → Credentials
-- **GitHub** — [GitHub Developer Settings](https://github.com/settings/developers) → OAuth Apps
-
-The redirect URI to register in each provider's dashboard is `/auth/socialite/{provider}/callback` (relative to your app URL).
-
-:::note OAuth account behavior
-When a user registers via OAuth (Google or GitHub), their email is automatically marked as verified and a random password is assigned. This means they have no usable password — if they ever want to switch to email/password login, they must go through **Forgot password** to set one. Keep this in mind when handling support requests from social-login users.
-:::
-
-## Magic Link login
-
-Users can log in without a password by requesting a one-time link sent to their email. The link expires after a configurable period (15 minutes by default) and is single-use. If no account exists for the email, the response is identical to a successful send — no information is revealed about registered emails.
-
-**Flow:**
-1. User visits `/auth/magic-link` and enters their email
-2. If the email matches a user, the old token (if any) is deleted, a new hashed token is created, and a `MagicLinkNotification` is sent
-3. User clicks the link in their email (`/auth/magic-link/{token}`)
-4. Token is validated (exists, not expired, not used), user is logged in, token is marked as used
-5. User is redirected to the intended URL or dashboard
-
-**Security:**
-- Tokens are stored as SHA-256 hashes; the plain token only ever lives in the email
-- Configurable expiry (default 15 min) with single-use enforcement
-- Rate limited to 5 requests per minute per IP
-- Silent fail on unknown emails (no enumeration)
-
-Magic link login is enabled by default. To disable it, set in `.env`:
+Get keys from [Google](https://console.cloud.google.com/apis/credentials) or [GitHub](https://github.com/settings/developers) and add them to `.env`:
 
 ```env
-AUTH_MAGIC_LINK_ENABLED=false
-AUTH_MAGIC_LINK_EXPIRY=15
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+
+GITHUB_CLIENT_ID=
+GITHUB_CLIENT_SECRET=
 ```
 
-When disabled, the `/auth/magic-link` routes return 404 and the link is hidden on the login page.
+In each provider's dashboard, register its redirect URL:
 
-## Account profile
+```text
+https://your-app.com/auth/socialite/google/callback
+https://your-app.com/auth/socialite/github/callback
+```
 
-Signed-in users manage their own account under `/settings/profile`. The module registers
-the pages; the surrounding settings layout and sidebar come from the app itself, so other
-modules can add their own entries to the same settings sidebar.
+To use another path, set `GOOGLE_CLIENT_REDIRECT_URI` or `GITHUB_CLIENT_REDIRECT_URI`. Then turn the provider on in **Settings → Authentication**. A provider shows on the login page only when it is listed in `socialite_providers` **and** turned on there, so set its keys before you turn it on.
 
-| Route | What it does |
-| ----- | ------------ |
-| `settings.profile` | Read-only overview: avatar, name, email, last login, connected social accounts |
-| `settings.profile.edit` | Edit name and email; upload or remove an avatar |
-| `settings.profile.password.edit` | Change password (requires the current password) |
+### Passkeys
 
-**Avatars** are stored via Spatie Media Library in an `avatars` collection. Uploads accept
-JPEG, PNG, GIF, and WebP up to 2 MB, and a new upload replaces the previous one.
+Passkeys are tied to the host in `APP_URL`, and they work only over HTTPS or on `localhost`.
 
-**Connected accounts** are listed on the profile page when Socialite is configured. Users can
-connect an enabled provider or disconnect one they have already linked. A provider that has
-since been disabled still appears if the user is connected to it, so the account can always
-be disconnected.
+- If you change the app's domain, every passkey stops working. Users must add new ones.
+- If you serve the app on several subdomains, publish the package config with `php artisan vendor:publish --tag=passkeys-config`. Set `relying_party_id` to the parent domain and list every origin in `allowed_origins`.
+- Passkeys use `APP_KEY` to build a user handle. Set `PASSKEYS_USER_HANDLE_SECRET` to the current key before you rotate `APP_KEY`.
 
-:::note
-These routes keep the `/settings/*` paths they had when profile management shipped as a
-separate Settings module, so existing links and bookmarks continue to work.
-:::
+### Requiring a verified email
+
+Email verification is not enforced by default: new users can use the app before they click the link. To require it, implement Laravel's `MustVerifyEmail` contract on the user model. In `app/Models/User.php`, uncomment the `use Illuminate\Contracts\Auth\MustVerifyEmail;` import and the `// , MustVerifyEmail` line in the `implements` list.
+
+Laravel then sends the verification email on registration, and routes with the `verified` middleware send unverified users to `/auth/verify-email`. Social sign-ups are not marked as verified, so they must verify too.
+
+## Usage
+
+### Pages and routes
+
+| URL | Route name | What it is |
+| --- | --- | --- |
+| `/auth/login` | `login` | Sign in with password, passkey, social provider or magic link |
+| `/auth/register` | `register` | Create an account |
+| `/auth/forgot-password` | `password.request` | Ask for a reset link |
+| `/auth/reset-password/{token}` | `password.reset` | Set a new password |
+| `/auth/magic-link` | `magic-link.create` | Ask for a sign-in link |
+| `/auth/verify-email` | `verification.notice` | "Check your inbox" page, with a resend button |
+| `/auth/socialite/{provider}` | `auth.socialite.redirect` | Start a social sign-in, or connect a provider |
+| `/auth/logout` (POST) | `logout` | Sign out |
+
+After any sign-in, registration or verification, the user goes to the page they wanted, or to the app's home. [Routing](../core/routing.md) explains how to send new accounts somewhere else, such as onboarding.
+
+### Login and registration
+
+New users get the `user` role and a welcome email. Login allows 5 failed attempts per email and IP address, then locks out for a short time. Every sign-in method except registration fires `Modules\Auth\Events\ReturningUserAuthenticated`, which sends the login alert when it is turned on.
+
+When the modal setting is on, the **Sign in** and **Get started** buttons in the site header open the modal. Any other link to `/auth/login` opens the full page. To open the modal from your own button, use `login` or `signup` from core's `useAuth()`. They fall back to the full page when the modal setting is off:
+
+<Tabs groupId="stack">
+<TabItem value="vue" label="Vue">
+
+```vue
+<script setup lang="ts">
+import { useAuth } from '@saucebase/vue/composables/useAuth';
+
+const { signup } = useAuth();
+</script>
+
+<template>
+    <a :href="route('register')" @click="signup">Start free</a>
+</template>
+```
+
+</TabItem>
+<TabItem value="react" label="React">
+
+```tsx
+import { useAuth } from '@saucebase/react/hooks/useAuth';
+
+export function StartFree() {
+    const { signup } = useAuth();
+
+    return <a href={route('register')} onClick={signup}>Start free</a>;
+}
+```
+
+</TabItem>
+</Tabs>
+
+### Social login
+
+A guest who signs in with a provider gets an account, or is signed in to the account linked to that provider. A signed-in user can connect more providers under **Settings → Security**.
+
+- A social sign-up has no password. Users can set one later in **Settings → Security**, without a current password.
+- A user cannot disconnect their only provider while they have no password, so they cannot lock themselves out.
+- A social sign-in never links to an existing account whose email is not verified. That user signs in another way and connects the provider from Settings.
+
+### Magic links
+
+With magic links on, users enter their email and get a one-time link. The link works once and expires after the configured time. The page answers the same way for unknown emails, so nobody can learn which emails have accounts.
+
+### Passkeys
+
+Users add passkeys under **Settings → Security**, and sign in with the passkey button under the login form. Adding or removing a passkey, or changing the email, asks the user to confirm with their password or a passkey first. The user gets an email each time a passkey is added.
+
+When you turn passkeys off, users can still remove the passkeys they have.
+
+### Profile and security settings
+
+The module adds two sections to the settings modal (see [Settings](../core/settings.md)):
+
+- **Profile**: name, email and avatar (JPEG, PNG, GIF or WebP, up to 2 MB). Changing the email clears its verification.
+- **Security**: password, connected social accounts and passkeys. Changing the password signs the user out on every other device.
+
+`route('settings.profile')` opens the modal on the Profile section, so you can link to it from emails.
+
+### Shared page data
+
+Every page receives these props, which you can read with `usePage()`:
+
+| Prop | Value |
+| --- | --- |
+| `auth.user` | The signed-in user, or `null` |
+| `auth.socialite_providers` | The enabled providers, as `{name, label}` |
+| `auth.last_social_provider` | The provider this browser last signed in with, or `null` |
+| `auth.registration_enabled`, `auth.modal_enabled`, `auth.magic_link_enabled`, `auth.passkeys_enabled` | The admin settings |
+| `impersonation` | Who you are impersonating, or `null` (see below) |
+
+## Customizing
+
+The module's code is yours. Its pages, forms and layout are in `modules/auth/resources/js/` (`pages/Login`, `components/LoginForm`, `layouts/AuthCardLayout`, and so on); edit them like any other page in your app. An installed module keeps only your stack's files, so these paths have no `vue/` or `react/` folder.
+
+### Adding a social provider
+
+Any Socialite driver works, including the community ones at [Socialite Providers](https://socialiteproviders.com). For example, to add GitLab:
+
+1. Install the driver if it needs one, and add its keys to `.env`.
+2. In `modules/auth/config/services.php`, add its credentials next to `google` and `github`, and add it to `socialite_providers`:
+
+   ```php title="modules/auth/config/services.php"
+   'gitlab' => [
+       'client_id' => env('GITLAB_CLIENT_ID'),
+       'client_secret' => env('GITLAB_CLIENT_SECRET'),
+       'redirect' => env('GITLAB_CLIENT_REDIRECT_URI', '/auth/socialite/gitlab/callback'),
+   ],
+
+   'socialite_providers' => [
+       ['name' => 'google', 'label' => 'Google'],
+       ['name' => 'github', 'label' => 'GitHub'],
+       ['name' => 'gitlab', 'label' => 'GitLab'],
+   ],
+   ```
+
+3. Add its icon to `modules/auth/resources/js/components/providerIcons.ts`, keyed by the provider's name (for example `gitlab`).
+4. Turn it on in **Settings → Authentication**.
+
+### Reacting to sign-ins
+
+Listen to Laravel's `Registered` and `Login` events, or to `Modules\Auth\Events\ReturningUserAuthenticated` for sign-ins by existing users. The emails are notifications in `modules/auth/src/Notifications/` (`WelcomeNotification`, `LoginNotification`, `MagicLinkNotification`, `PasskeyAddedNotification`, `PasswordChangedNotification`).
 
 ## Admin panel
 
-The Filament admin panel at `/admin` provides a Users resource to list, create, view, and edit users.
+### Users
 
-**Single role per user:** The role selector in the admin panel is limited to one selection per user. While the underlying Spatie permission system supports multiple roles, the admin UI enforces a single role at a time when editing a user.
+<Screenshot src="modules/auth/admin-users" alt="Users in the admin panel" />
 
-## Impersonation
+The **Users** page lists, creates, views and edits users, with their role and last login. It needs the `access admin panel` permission (to open the panel) and `manage users`; impersonation also needs `impersonate users`. The install creates the last two and gives them to nobody, and the `admin` role passes every check. See [Authorization](../core/authorization.md) to grant them to a role.
 
-Start impersonation from the Users table in the Filament admin panel (`/admin`). A floating alert appears on screen with a "Stop impersonating" button and links to recently impersonated users. The session remembers the last 4 users; up to 3 are shown.
+These rules keep at least one admin:
 
-See the [Impersonation guide](../fundamentals/impersonation) for full details.
+- Only admins see the role field, and an admin cannot change their own roles.
+- Staff who are not admins cannot edit, delete or impersonate an admin.
+- Nobody can delete their own account from the admin panel.
+
+### Impersonation
+
+Impersonation lets you use the app as another user, without their password. It is useful for support and for testing permissions.
+
+Start it from the **Impersonate** action on the Users table, or from the header of a user's view or edit page.
+
+![Users table with the impersonate action](</screenshot/impersonation/user-list-impersonation-button.jpeg>)
+
+While you impersonate, a badge with the user's avatar shows in the bottom-right corner of every page. Click it to see who you are, stop impersonating, or switch to one of the last 3 users you impersonated.
+
+![Expanded impersonation card with the stop button and recent users](</screenshot/impersonation/impersonation-alert-open.jpeg>)
+
+- **Stop Impersonation** takes you back to your own account.
+- While you impersonate, you cannot add a passkey to the user's account.
+- The recent list lives in the session, so it clears when you sign out.
+
+In your own frontend code, the shared `impersonation` prop holds `user`, `route` (the URL that stops impersonation), `label` and `recent`.
 
 ## Testing
 
 ```bash
-php artisan test --testsuite=Modules --filter=Auth
-npx playwright test --project="@Auth*"
+php artisan test --testsuite=Modules --filter='^Modules\\Auth\\Tests'
+npx playwright test --project="@auth*"
 ```
+
+The passkey browser tests use Chromium's virtual authenticator, so they run in Chromium only. See [Testing](../development/testing.md).
