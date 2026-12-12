@@ -1,158 +1,58 @@
 ---
-sidebar_position: 1
-slug: /what-is-saucebase
-title: What is Saucebase
-description: A modular Laravel SaaS starter kit with copy-and-own philosophy - build faster with code you fully control
+slug: /
+title: Introduction
+description: Saucebase is a modular Laravel SaaS starter kit. Sign-in, billing and an admin panel are built, on a Vue or React UI you own.
 ---
 
-import ModuleGrid from '@site/src/components/ModuleGrid';
-import FeatureOverview from '@site/src/components/FeatureOverview';
+import { Screenshot } from '@site/src/components/Screenshot';
 
 # What is Saucebase?
 
-![Installation Screenshot](</img/preview.gif>)
+<Screenshot src="modules/billing/pricing" alt="The pricing page of a Saucebase app" />
 
-Saucebase is a modular Laravel SaaS starter kit built on Laravel, Inertia.js, and Tailwind CSS — with your choice of **Vue 3 or React** as the frontend framework. Unlike traditional starter kits that trap you in vendor packages, Saucebase gives you complete ownership of the code.
+Saucebase is a modular Laravel SaaS starter kit. Sign-in, Stripe billing, a blog, an admin panel and the rest of what every SaaS needs are already built and tested. You start with a working app and spend your time on the parts that make your product different.
 
-When you install Saucebase modules, they copy directly into your repository - not as external dependencies. You own every line of code and can modify, refactor, or rebuild features to match your exact needs. It's a foundation you control, not a framework you're locked into.
+The app runs on Laravel 13 and Inertia.js, with your choice of **Vue 3 or React 19** for the frontend, Tailwind CSS 4 and shadcn components. You pick the framework when you install, and every module works with both.
 
-Saucebase provides everything you need to build production-ready SaaS applications: authentication, user management, subscriptions, admin panels, and more - all with modern tooling and best practices built in.
+## How Saucebase is built
 
-<FeatureOverview />
+A Saucebase app has three parts:
 
-## Why Saucebase?
+| Part | What it is |
+| --- | --- |
+| **Core** | The `saucebase/core` package. It installs the starter UI into your app and gives every app the module system, navigation, settings, the sitemap and the admin panel. It stays in `vendor/`. |
+| **Modules** | Features you add as you need them: auth, billing, a blog, and more. Each module is a Composer package that installs into your app's `modules/` folder. |
+| **Templates** | A whole product built from modules, with its own pages, plans and look. For example, the [Chat template](./templates/chat.md) is an AI chat product with free and paid plans. |
 
-Building a SaaS means solving the same problems every time: authentication, billing, admin panels, code quality, deployment pipelines. Saucebase solves all of that before you write a single line of your own logic — giving you months back and a production-ready foundation to build on.
+## You own the code
 
-**The result: you focus entirely on what makes your product unique.**
+The starter UI and every module you install are copied into your app. The pages, components, models and migrations are in your repository, not hidden in `vendor/`. To change a field, a page or a rule, you edit the file.
 
-### Copy-and-Own Philosophy
+You choose when to update. When you update a module, Composer merges the new version with your changes, and marks any conflict for you to fix. See [Modules](./core/modules.md) for how updates work.
 
-Like [shadcn/ui](https://ui.shadcn.com), modules install **directly into your repository**, not as external packages.
+## Modules
 
-**Traditional vs Saucebase approach:**
+| Module | What it does |
+| --- | --- |
+| [Auth](./modules/auth.md) | Login, registration, social login (Google, GitHub), passkeys, magic links, password reset, impersonation and user admin |
+| [Billing](./modules/billing.md) | Stripe checkout, subscriptions, free trials, a pricing page, invoices and plan limits |
+| [Blog](./modules/blog.md) | Posts, categories, tags, scheduling, an RSS feed and SEO |
+| [Announcements](./modules/announcements.md) | Site-wide banners, scheduled and targeted at visitors or signed-in users |
+| [Roadmap](./modules/roadmap.md) | A public roadmap with feature requests, upvotes and comments |
+| [Coming Soon](./modules/coming-soon.md) | A coming soon page that keeps visitors out while you build |
+| [Themes](./modules/themes.md) | A visual theme editor for colors, fonts, radius and shadows, with live preview |
+| [AI Chat](./modules/ai-chat.md) | A streaming AI chat with history, web search, image generation and monthly limits per plan |
 
-```bash
-composer require vendor/auth-package   # → Stuck in vendor/, can't modify
-composer require saucebase/auth        # → Copied to modules/auth/, you own it
-```
+## Ready for AI agents
 
-**What this means for you:**
+Saucebase is built for working with a coding agent such as Claude Code or Cursor. Core and every module ship [Laravel Boost](https://github.com/laravel/boost) guidelines and skills, so your agent knows how each part works before it writes code. See [AI agents](./core/ai-agents.md).
 
-- **Yours from day one** — every file, class, and migration lives in your repository. Read it, understand it, adapt it.
-- **Change anything, any time** — custom fields, different validation, new relationships: just edit the file. No workarounds, no override ceremonies.
-- **You decide when to update** — upstream improvements are always available to pull in. You choose what fits your product and when.
-- **Full visibility into your codebase** — no black-box dependencies to trace. When something needs fixing, you know exactly where to look.
+## Quick start
 
-:::tip You Are The Vendor
-When you install a Saucebase module, you're not adding a dependency. You're acquiring source code. From day one, you control the roadmap, the updates, and the architecture.
-:::
-
-## Key Features
-
-Saucebase gives you a production-ready SaaS architecture — scalable, secure, extensible, and high-performance — with the tooling and automation to ship fast and stay confident as you grow.
-
-### Modular Architecture
-
-[Modules](/reference/glossary#module) are self-contained features that install into your codebase. Each module includes everything it needs - models, migrations, controllers, views, tests - and lives in your `modules/` directory where you can modify it freely.
-
-### Modern Development Experience
-
-Saucebase ships a complete development environment so your team is productive from day one:
-
-- **One-command setup** — `curl -fsSL https://install.saucebase.dev | bash` handles everything: PHP/Composer, Docker containers, SSL certificates, database, assets. Be running in minutes, not hours.
-- **Instant hot reload**: See your changes immediately in the browser with [HMR](/reference/glossary#hmr-hot-module-replacement) (no page refresh needed)
-- **Type-safe routes**: [Ziggy](/reference/glossary#ziggy) generates TypeScript helpers from your Laravel routes, so you get autocomplete and type checking
-- **SSR when you need it**: Enable [server-side rendering](/reference/glossary#ssr-server-side-rendering) for specific pages to improve SEO and performance
-
-### Production Ready
-
-Saucebase includes everything you need for production deployments:
-
-- **Code quality tools**: [PHPStan](/reference/glossary#phpstan) level 5, [Laravel Pint](/reference/glossary#laravel-pint), and ESLint ensure clean, consistent code
-- **Comprehensive testing**: [Playwright](/reference/glossary#playwright) for E2E testing, PHPUnit for backend tests, all pre-configured
-- **Admin panel**: [Filament 5](/reference/glossary#filament) admin panel included with beautiful UI and powerful tools
-
-## Technology Stack
-
-Saucebase uses cutting-edge tools that make development enjoyable:
-
-<table>
-<thead>
-<tr>
-<th>Category</th>
-<th>Technologies</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Backend</strong></td>
-<td>
-<a href="/reference/glossary#laravel">Laravel 13</a> with PHP 8.4+ •
-<a href="/reference/glossary#filament">Filament 5</a> admin panel
-</td>
-</tr>
-<tr>
-<td><strong>Frontend</strong></td>
-<td>
-<a href="/reference/glossary#vue-3">Vue 3</a> Composition API •
-<a href="/reference/glossary#typescript">TypeScript 5.8</a> •
-<a href="/reference/glossary#inertiajs">Inertia.js 3.0</a> •
-<a href="/reference/glossary#tailwind-css">Tailwind CSS 4</a> •
-<a href="/reference/glossary#shadcn-vue">shadcn-vue</a> components
-</td>
-</tr>
-<tr>
-<td><strong>Dev Tools</strong></td>
-<td>
-<a href="/reference/glossary#phpstan">PHPStan</a> level 5 •
-<a href="/reference/glossary#laravel-pint">Laravel Pint</a> & ESLint •
-<a href="/reference/glossary#playwright">Playwright</a> E2E testing •
-Commitlint for conventional commits
-</td>
-</tr>
-</tbody>
-</table>
-
-## Quick Start
-
-You can get Saucebase running in just a few minutes — no local PHP required:
+On macOS or Linux, one command installs PHP and Composer if they are missing, then creates your app:
 
 ```bash
 curl -fsSL https://install.saucebase.dev | bash
 ```
 
-The CLI walks you through the rest: environment driver (Docker or native), frontend framework, and modules.
-
-:::tip What does this do?
-The bootstrap installs PHP/Composer if missing, installs the `saucebase` CLI, then runs the full install flow — Docker containers (MySQL, Redis, Mailpit) or a native setup, SSL certificates if requested, migrations, and frontend assets.
-:::
-
-[Modules](/reference/glossary#module) are self-contained features that install into your codebase. You can use the pre-built ones or create your own, and the CLI's module prompt during `saucebase new`/`saucebase install` handles picking, requiring, and migrating them for you.
-
-If you prefer to install a single module manually into an existing app:
-
-```bash
-composer require saucebase/auth
-php artisan migrate
-php artisan modules:seed --module=auth
-npm run build
-```
-
-<ModuleGrid />
-
-:::tip Want to create your own?
-Check out our [module creation guide](/fundamentals/modules) to learn how to build custom modules for your specific needs.
-:::
-
-## What's Next?
-
-Ready to dive deeper? Here are the key resources to explore:
-
-- **[Installation](/)** - Complete installation and configuration guide
-- **[Architecture](/architecture/overview)** - Understand how Saucebase works under the hood
-- **[Modules](/fundamentals/modules)** - Learn to work with and create modules
-- **[Development](/development/commands)** - Daily development workflow and commands
-- **[Reference](/reference/glossary)** - Glossary and troubleshooting guides
-
-**Ready to own your SaaS foundation?** Head to [Getting Started](/) →
+It asks how to run the app (Docker or native PHP, plus Laravel Herd or Lerd when you have them), Vue or React, and which modules to add. When it finishes, it prints the URL of your new app. You need Node.js 22.12 or newer to build the frontend. See [Installation](./getting-started/installation.md) for the full requirements, every option, Windows, and how to add Saucebase to a Laravel app you already created.
