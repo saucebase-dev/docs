@@ -1,7 +1,7 @@
 # Saucebase for Agents
 
 This page is for AI coding agents that help a developer create or work on a Saucebase app.
-Human docs: https://saucebase-dev.github.io/docs/
+Human docs: https://docs.saucebase.dev/
 
 ## Is this a Saucebase app?
 
@@ -86,4 +86,4 @@ npm run test:unit                             # Vitest, lib/ code (a new app nee
 npm run build                                 # production build of the frontend
 ```
 
-More: https://saucebase-dev.github.io/docs/
+More: https://docs.saucebase.dev/

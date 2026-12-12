@@ -4,14 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a Docusaurus-based documentation site for **Saucebase** — a modular Laravel SaaS starter kit. The documentation is deployed to GitHub Pages at https://saucebase-dev.github.io/docs/.
+This is a Docusaurus-based documentation site for **Saucebase** — a modular Laravel SaaS starter kit. The documentation is deployed to Laravel Cloud as a static site at https://docs.saucebase.dev/.
 
 **Important context:** Saucebase supports both Vue 3 and React as frontend frameworks — documentation must remain framework-neutral. Do not write Vue-specific instructions or refer to the "VILT stack". Say "your frontend framework" or "Vue 3 or React" instead.
 
 ## Commands
 
 - `npm install` — Install dependencies
-- `npm start` — Start dev server at http://localhost:3000/docs/
+- `npm start` — Start dev server at http://localhost:3000/
 - `npm run build` — Build production static files to `build/`
 - `npm run serve` — Serve production build locally
 - `npm run clear` — Clear Docusaurus cache
@@ -24,7 +24,7 @@ This is a Docusaurus-based documentation site for **Saucebase** — a modular La
 - **docusaurus.config.ts** — Main config: navigation, theme, plugins, deployment settings
 - **sidebars.ts** — Sidebar structure
 - **tsconfig.json** — Extends `@docusaurus/tsconfig` with `@site/*` alias
-- **Base URL**: `/docs/` — Docs served at site root (`routeBasePath: '/'`)
+- **Base URL**: `/` on https://docs.saucebase.dev, docs at the site root (`routeBasePath: '/'`)
 - **Search**: `@easyops-cn/docusaurus-search-local` (no Algolia)
 - **Edit links**: point to `https://github.com/saucebase-dev/docs/tree/main/`
 
@@ -145,4 +145,6 @@ Order comes from `sidebars.ts`, not `sidebar_position`.
 
 ## Deployment
 
-Pushes to `main` trigger automatic deployment via GitHub Actions (`.github/workflows/deploy.yml`). The workflow runs `npm ci && npm run build` and deploys `build/` to GitHub Pages at https://saucebase-dev.github.io/docs/.
+Laravel Cloud deploys `main` as a static site: build command `npm ci --audit false && npm run build`, static root `build`, served at https://docs.saucebase.dev/.
+
+The old GitHub Pages address (https://saucebase-dev.github.io/docs/) only redirects. `.github/workflows/deploy.yml` publishes `.github/pages-redirect/`: a `404.html` that sends every old `/docs/<page>` to `https://docs.saucebase.dev/<page>`, and a plain `for-agents.md` stub for agents that do not run JavaScript.

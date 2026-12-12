@@ -113,7 +113,7 @@ Rules for your app itself, not for one module, go where Boost looks for them by 
 The docs publish a guide written for agents at [`/for-agents.md`](pathname:///for-agents.md). It walks an agent through creating a Saucebase app and working on it. Give your agent this prompt:
 
 ```text
-Before writing any code, fetch https://saucebase-dev.github.io/docs/for-agents.md. It is the agent guide for Saucebase. Follow it.
+Before writing any code, fetch https://docs.saucebase.dev/for-agents.md. It is the agent guide for Saucebase. Follow it.
 ```
 
 See [Installation](../getting-started/installation.md) for the other ways to start.

@@ -203,7 +203,7 @@ Tell me if any step fails.
 Before your agent builds features, point it at the [agent guide](pathname:///for-agents.md):
 
 ```text
-Before writing any code, fetch https://saucebase-dev.github.io/docs/for-agents.md. It is the agent guide for Saucebase. Follow it.
+Before writing any code, fetch https://docs.saucebase.dev/for-agents.md. It is the agent guide for Saucebase. Follow it.
 ```
 
 ## After installing

@@ -14,7 +14,7 @@ const config: Config = {
         rel: 'icon',
         type: 'image/png',
         sizes: '32x32',
-        href: '/docs/img/favicon-32x32.png',
+        href: '/img/favicon-32x32.png',
       },
     },
     {
@@ -23,7 +23,7 @@ const config: Config = {
         rel: 'icon',
         type: 'image/png',
         sizes: '16x16',
-        href: '/docs/img/favicon-16x16.png',
+        href: '/img/favicon-16x16.png',
       },
     },
     {
@@ -31,16 +31,16 @@ const config: Config = {
       attributes: {
         rel: 'apple-touch-icon',
         sizes: '180x180',
-        href: '/docs/img/apple-touch-icon.png',
+        href: '/img/apple-touch-icon.png',
       },
     },
   ],
 
   // Set the production url of your site here
-  url: 'https://saucebase-dev.github.io',
+  url: 'https://docs.saucebase.dev',
   // Set the /<baseUrl>/ pathname under which your site is served
-  // For GitHub pages deployment, it is often '/<projectName>/'
-  baseUrl: '/docs/',
+  // Served at the root of docs.saucebase.dev (Laravel Cloud static site)
+  baseUrl: '/',
 
   // GitHub pages deployment config.
   // If you aren't using GitHub pages, you don't need these.

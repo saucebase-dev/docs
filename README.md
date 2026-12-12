@@ -4,7 +4,7 @@ This repository contains the comprehensive documentation for [Saucebase](https:/
 
 ## 🌐 Live Documentation
 
-**→ https://saucebase-dev.github.io/docs/**
+**→ https://docs.saucebase.dev/**
 
 ## 🚀 Development
 
