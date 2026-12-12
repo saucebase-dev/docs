@@ -1,12 +1,35 @@
 ---
-sidebar_position: 1
 title: Modules
-description: Browse all available Saucebase modules — each one installs directly into your codebase, ready to use and fully yours to modify.
+description: The Saucebase modules you can add to your app, each a feature you install with one command and then own.
 ---
 
 import ModuleGrid from '@site/src/components/ModuleGrid';
 
+# Modules
+
+## Introduction
+
+A module is a feature you add to your Saucebase app with one command: sign-in, billing, a blog. It installs into your app's `modules/` folder with its pages, admin screens, and tests, on Vue or React. From then on, the code is yours to change. See [Installing and managing modules](../core/modules.md) to install, update, and remove them.
+
+```bash
+php artisan saucebase:module-install blog
+npm install && npm run build
+```
+
+## Available modules
+
+| Module | What it does |
+| --- | --- |
+| [AI Chat](./ai-chat.md) | A streaming AI chat with conversation history, web search, image generation, and limits per plan (with Billing) |
+| [Announcements](./announcements.md) | Site-wide banners, scheduled and targeted at guests or signed-in users |
+| [Auth](./auth.md) | Login, registration, social login, passkeys, magic links, and user admin |
+| [Billing](./billing.md) | Stripe checkout, subscriptions, trials, invoices, and plan limits |
+| [Blog](./blog.md) | Posts, categories, tags, scheduling, RSS, and SEO |
+| [Coming Soon](./coming-soon.md) | A Coming Soon page for visitors until you launch, while admins see the real site |
+| [Roadmap](./roadmap.md) | A public roadmap with feature requests, upvotes, comments, and team replies |
+| [Themes](./themes.md) | A visual theme editor with live preview that saves your theme as CSS, plus an admin panel theme |
+
 <ModuleGrid
-  title="Modules"
-  subtitle="Each module installs directly into your codebase — not as a dependency, but as code you own. Pick what you need, skip what you don't."
+  title="Browse modules"
+  subtitle="Pick what you need, skip what you don't. Each module installs into your codebase as code you own."
 />
