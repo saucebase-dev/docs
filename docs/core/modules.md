@@ -1,0 +1,254 @@
+---
+title: Modules
+description: Install, seed, update, and remove Saucebase modules, the Composer packages that add features to your app as code you own.
+---
+
+# Modules
+
+## Introduction
+
+A module is one feature of your app, such as sign-in, billing, or a blog, shipped as a Composer package. It installs into `modules/<name>/` in your app as plain code. From then on the code is yours: read it, change it, and keep your changes when you update.
+
+An installed module is active. There is no enable or disable switch: to turn a module off, remove it. Core finds each module in `modules/` and loads its routes, migrations, config, translations, admin pages, and frontend pages.
+
+See [Modules overview](../modules/index.md) for the list of modules. To write your own, see [Building modules](building-modules.md).
+
+## Installing a module
+
+```bash
+php artisan saucebase:module-install blog
+npm install && npm run build
+```
+
+Install several at once by naming them all: `php artisan saucebase:module-install auth billing`. Run it with no name, in a terminal, to pick from a list of the modules on Packagist that your app does not have yet.
+
+The module's frontend is built with the rest of your app, so run `npm install` and `npm run build` (or restart `npm run dev`) after every install.
+
+### What the install does
+
+`saucebase:module-install` runs these steps for each module:
+
+| Step | What happens |
+| --- | --- |
+| 1. Require | Runs `composer require saucebase/<name>`. The module lands in `modules/<name>/`, with only the frontend files for your stack (Vue or React). If Composer fails, `composer.json`, `composer.lock`, and `modules/` are put back as they were. |
+| 2. Patch | Applies each file in `modules/<name>/patches/` with `git apply`. A patch adds a few lines to a file the module does not own. For example, Billing adds its `Billable` trait and `BillingOwner` interface to `app/Models/User.php`. |
+| 3. Tasks | Adds the module's `Taskfile.yml` to your app's `Taskfile.yml`, so `task blog:test:php` works. |
+| 4. Migrate | Runs `php artisan migrate --force`. |
+| 5. Seed | Runs the module's `DatabaseSeeder`: data the module needs to work, such as its admin permission. |
+| 6. Module steps | Runs the module's own install commands, if it has any. |
+
+If one module requires another, Composer installs both, and the required module is set up first.
+
+A patch that is already in your file is skipped. A patch that does not apply, usually because you changed that file, is listed in a warning at the end. Make that change by hand: the module's README shows it under "Manual install".
+
+### Install options
+
+| Option | Description |
+| --- | --- |
+| `--state=<state>` | Also seed a state, such as `showcase` (sample content). See [Seeding sample data](#seeding-sample-data). |
+| `--set=<module>.<key>=<value>` | Set an install setting without being asked. Repeat it for each setting. It can also answer an option of the module's own install command. |
+| `--force` | Seed in production without asking first. |
+
+Some modules have install settings. Auth, for example, asks "Configure auth?". If you say yes, it asks about sign-up, the sign-in modal, emailed sign-in links, and passkeys. Set them up front with `--set`, which also works without a terminal (in CI or a script):
+
+```bash
+php artisan saucebase:module-install auth --set=auth.registration_enabled=false
+```
+
+You can change these settings later in the admin panel.
+
+### When a step fails
+
+If migrating, seeding, or the module's own steps fail, the command stops and prints a command to run once you fix the problem. Run that exact command: it starts like this, and keeps the options you gave.
+
+```bash
+php artisan saucebase:module-setup blog --configure
+```
+
+The printed command leaves out `--state`: the install seeds the state last, on its own. If you asked for one, seed it once setup succeeds:
+
+```bash
+php artisan modules:seed --module=blog --state=showcase
+```
+
+`saucebase:module-setup` repeats steps 2 to 6 for modules that are already in `modules/`. It is safe to run more than once. It takes `--state`, `--set`, `--force`, and `--configure`, and it does not show in `php artisan list`. Install settings given with `--set` are saved only with `--configure`, which `saucebase:module-install` always adds.
+
+### A module from another vendor
+
+`saucebase:module-install` installs packages from the `saucebase/` vendor. For another vendor's module (Composer type `saucebase-module`), require it with Composer, then run the setup by its folder name:
+
+```bash
+composer require acme/reports
+php artisan saucebase:module-setup reports --configure
+npm install && npm run build
+```
+
+`--configure` asks for the module's install settings, as `saucebase:module-install` does.
+
+## Seeding sample data
+
+A fresh install has no sample content. Sample data comes in **states**, and you seed one when you want it:
+
+```bash
+php artisan modules:seed --state=showcase                 # every module
+php artisan modules:seed --module=blog --state=showcase   # only the blog
+```
+
+| State | Who provides it | What it holds |
+| --- | --- | --- |
+| `showcase` | Modules | Sample content for each module, and a staff account for each admin area |
+| `default` | A [template](templates.md) | The template's demo, such as sample accounts and content. Its contents depend on the template; some ship none yet. |
+
+`modules:seed` always runs the `DatabaseSeeder` of each module it seeds first, then the seeders of the state. A state seeder follows the name `<State><Module>DatabaseSeeder`, for example `Modules\Blog\Database\Seeders\ShowcaseBlogDatabaseSeeder`. Without `--state`, only the `DatabaseSeeder`s run.
+
+Your app can have a state of its own too: `database/seeders/ShowcaseDatabaseSeeder.php` (class `Database\Seeders\ShowcaseDatabaseSeeder`) runs last, after every module's. It does not run when you pass `--module`.
+
+| Option | Description |
+| --- | --- |
+| `--module=<name>` | Seed only this module. Repeat it for several. |
+| `--state=<state>` | Also run each module's seeder for this state. |
+| `--force` | Seed in production without asking first. |
+
+:::warning
+A state creates accounts that sign in with a known password. Seed states on local and demo apps, not on production.
+:::
+
+### Demo accounts
+
+Every account a state creates signs in with the `DEMO_PASSWORD` from your `.env`. If it is not set, `modules:seed` creates a random password, saves it to `.env`, and prints it.
+
+After seeding, the command names the account to start with. To list every account of a state:
+
+```bash
+php artisan modules:demo-accounts --state=showcase
+```
+
+With the Auth module installed, the `showcase` state creates `chef@saucebase.dev`, an admin who sees everything.
+
+## Updating a module
+
+```bash
+composer update saucebase/blog
+php artisan saucebase:module-setup blog
+npm install && npm run build
+```
+
+`saucebase:module-setup` applies new patches, runs new migrations, and seeds new data the module needs. It leaves the install settings alone, so changes you made in the admin panel stay.
+
+:::tip
+Commit your work before you update. Then `git diff` shows exactly what the update changed.
+:::
+
+### How your changes are kept
+
+The module installer (`saucebase/module-installer`, a Composer plugin) does not overwrite the module folder. It merges the new version into your copy:
+
+| File | Result |
+| --- | --- |
+| You did not change it | You get the new version. |
+| You changed it | Your copy, the old version, and the new version are merged, as `git merge` does. |
+| You added it | It stays. |
+| You deleted it | It comes back with the new version. Delete it again after the update. |
+| The new version deletes it | It is deleted, also when you changed it. Your copy is in the backup. |
+
+Files whose names start with a dot, such as `.gitignore`, are not merged: the new version replaces yours, and one you added is dropped. Copy your changes back from the backup.
+
+When you and the new version changed the same lines, the file gets conflict markers and shows as a conflict in `git status`. Resolve it as you would a Git merge conflict.
+
+Before each update, the installer backs up the module folder to `storage/app/module-backups/<name>/<date>-<version>.tar.gz`. It keeps the last three backups per module. To restore one, delete the module folder first, so no file of the new version stays behind:
+
+```bash
+rm -rf modules/blog
+tar -xzf storage/app/module-backups/blog/<archive>.tar.gz -C modules
+```
+
+### Installer settings
+
+Set these in the `extra` section of your app's `composer.json`. You rarely need them.
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `module-update-strategy` | `merge` | `merge` keeps your changes. `overwrite` replaces the folder with the new version, and your changes are lost. |
+| `module-backups` | `3` | Backups kept per module. `0` turns backups off. |
+| `module-delete-on-remove` | `true` while backups are on | Whether `composer remove` deletes the module folder. |
+
+## Deploying a module
+
+Commit the `modules/` folder with the rest of your app: the server uses your copy, not a fresh download. On the server, a new or updated module needs its migrations, its required data, and a frontend build. Run this after each deploy that adds or updates a module:
+
+```bash
+php artisan saucebase:module-setup blog --force --no-interaction
+npm ci && npm run build
+```
+
+`--force` lets it seed in production without asking, which a deploy script can't answer. `--no-interaction` makes the module's own install steps, which run again, take their defaults instead of asking. If you build the frontend in CI instead, drop the last line.
+
+## Removing a module
+
+There is no single remove command. Remove a module in this order. The examples remove Billing, which patches your `User` model.
+
+1. Remove the code in your app that uses the module.
+2. Remove first any module that requires this one. Composer can't remove a module another installed module still requires.
+3. Undo its patches, so your files no longer refer to the module's classes. Run this for each file in `modules/<name>/patches/`:
+
+    ```bash
+    git apply --reverse modules/billing/patches/user.patch
+    ```
+
+    If you changed those lines since, remove the patch's lines by hand. Skip this step and your app fails to boot once the module is gone.
+
+4. Optional: drop the module's tables. This rolls back every migration in the module's `database/migrations` folder. Lines that say "Migration not found" are other migrations, which it leaves alone. The module's settings and permissions stay in the database.
+
+    ```bash
+    php artisan migrate:reset --path=modules/billing/database/migrations
+    ```
+
+5. Remove the package. The installer backs up the folder, then deletes it.
+
+    ```bash
+    composer remove saucebase/billing
+    ```
+
+6. Rebuild the frontend and drop the module's tasks from `Taskfile.yml`:
+
+    ```bash
+    npm install && npm run build
+    php artisan saucebase:taskfile-sync
+    ```
+
+:::danger
+Step 4 deletes the module's data. Back up your database first.
+:::
+
+If you turned backups off, `composer remove` keeps the folder, unless you set `module-delete-on-remove` to `true`. Delete a kept folder yourself: Artisan commands stop with an error while a folder in `modules/` is not installed with Composer.
+
+## Where module code lives
+
+Every module follows the same layout. A typical module, here named `blog`, installed in a Vue app:
+
+```text
+modules/blog/
+├── composer.json          # Package name, namespace (Modules\Blog), service provider
+├── config/config.php      # Read as config('blog.<key>')
+├── database/
+│   ├── migrations/        # Run with your app's migrations
+│   ├── settings/          # Settings and their defaults (edited in the admin panel)
+│   ├── seeders/           # DatabaseSeeder, ShowcaseBlogDatabaseSeeder
+│   └── factories/
+├── lang/                  # Translations
+├── patches/               # Changes to your app's files, applied on install
+├── resources/
+│   ├── js/                # Pages, components, app.ts (your stack only)
+│   ├── assets/            # Images and files; vendor:publish --tag=module-assets copies them to public/modules/blog
+│   └── boost/             # Guidelines and skills for AI agents
+├── routes/
+│   ├── web.php
+│   └── navigation.php     # Links in the menus
+├── src/                   # PHP code: Providers, Http, Models, Filament, ...
+├── tests/
+└── Taskfile.yml           # The module's tasks: task blog:<task>
+```
+
+Not every module has every folder. The PHP namespace is `Modules\<Name>` (`Modules\Blog`, `Modules\ComingSoon`). In the module's own repository, the frontend lives in `resources/js/vue/` and `resources/js/react/`. The install keeps only your stack's folder and moves its files up into `resources/js/`.
+
+See [Building modules](building-modules.md) for what each part does.
