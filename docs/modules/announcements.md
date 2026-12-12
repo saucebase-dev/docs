@@ -1,71 +1,178 @@
 ---
 title: Announcements
-description: Site-wide announcement banners with scheduling and dismissal support
+description: Site-wide announcement banners with scheduling, audience targeting, and dismissal, managed from the admin panel.
 ---
 
-# Announcements Module
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import { Screenshot } from '@site/src/components/Screenshot';
 
-The Announcements module lets admins create site-wide banners that appear fixed at the top of every page, above the navigation. Banners support scheduling, per-audience visibility, and optional cookie-based dismissal.
+# Announcements
 
-![Announcement banner](</screenshot/announcements/announcement-banner.png>)
+## Introduction
 
-## What you get
+The Announcements module shows a banner at the top of your app's pages. You write the message in the admin panel, choose who sees it, and set when it starts and ends. Use it for a launch, planned downtime, or a new feature.
 
-- **Announcement banner** — fixed bar at the top of every page, above the nav
-- **Filament CRUD** — create, edit, and delete announcements in the admin panel
-- **Rich text** — bold, italic, underline, strike, links, and lists via the built-in editor
-- **Scheduling** — set `starts_at` / `ends_at` to control when a banner is live
-- **Audience targeting** — show on public pages, authenticated pages, or both
-- **Dismissal** — cookie-based, SSR-safe. Once dismissed, the banner stays hidden for one year. No database writes.
+What you get:
+
+- **A banner on every page** of your app (not the admin panel), sticky at the top, above the navigation
+- **Scheduling** with an optional start and end date
+- **Audience**: guests, signed-in users, or both
+- **Dismissal**: visitors can close the banner, and it stays closed for a year
+- **Rich text**: bold, italic, underline, strike, links, and lists
+- **Admin panel** to write and manage announcements
+- **Vue and React**
+
+<Screenshot src="modules/announcements/banner" alt="An announcement banner at the top of the page" />
 
 ## Installation
 
 ```bash
-composer require saucebase/announcements
-php artisan migrate
-php artisan modules:seed --module=announcements
-npm run build
+php artisan saucebase:module-install announcements
+npm install && npm run build
 ```
 
-## Admin panel
+There are no module-specific steps. See [Modules](../core/modules.md) for how installing works.
 
-Navigate to `/admin` → **Announcements** in the left navigation to manage banners.
+To add a sample banner and a staff account, seed the `showcase` state:
 
-Use the **New announcement** button to create one. The form includes a rich text editor for the banner content and toggles for visibility and scheduling.
+```bash
+php artisan modules:seed --module=announcements --state=showcase
+```
 
-![Announcement create/edit form with rich text editor](</screenshot/announcements/announcement-form.png>)
-
-Only one announcement is shown at a time — the most recently created active announcement within its schedule window.
-
-## Frontend behavior
-
-The banner renders as a fixed indigo bar at the top of every page.
-
-![Announcement banner on the frontend](</screenshot/announcements/announcement-banner.png>)
-
-- `show_on_frontend = false` — hidden for guests
-- `show_on_dashboard = false` — hidden for authenticated users
-- Both enabled — shown to everyone
-
-The banner is only displayed when `is_active` is `true`, `starts_at` is `null` or in the past, and `ends_at` is `null` or in the future. Evaluated on every request — no cron job needed.
-
-When `is_dismissable = true`, a ✕ button appears in the banner. Clicking it sets an `announcement_dismissed` cookie (1-year expiry, no DB writes). A new announcement with a different ID will show again regardless of the dismissed cookie.
+The staff account is `announcements@saucebase.dev`. It only sees announcements in the admin panel and signs in with the `DEMO_PASSWORD` from your `.env`. When that is empty, a random password is saved there and printed. The sample banner is only added when there are no announcements yet.
 
 ## Configuration
 
-| Field | Default | Description |
-|---|---|---|
-| `text` | — | The announcement content. Supports rich text: bold, italic, underline, links, and lists |
-| `is_active` | `false` | Whether the announcement is live |
-| `is_dismissable` | `false` | Show a dismiss (✕) button to users |
-| `show_on_frontend` | `true` | Display on public (unauthenticated) pages |
-| `show_on_dashboard` | `true` | Display on authenticated pages (dashboard, etc.) |
-| `starts_at` | `null` | Optional start time; banner hidden before this date |
-| `ends_at` | `null` | Optional end time; banner hidden after this date |
+There is nothing to set up. The module has one config value in `modules/announcements/config/config.php`:
 
-## Testing
+| Key | Default | Description |
+| --- | --- | --- |
+| `announcements.cookie_name` | `saucebase_announcement_dismissed` | The cookie that remembers which announcement a visitor closed |
+
+## Usage
+
+### Writing an announcement
+
+In the admin panel, open **Announcements** and click **New announcement**. Write the message, turn on **Active**, and save. The banner appears on the next page load.
+
+| Field | Default | Description |
+| --- | --- | --- |
+| Message (`text`) | none | The banner text. Required. The banner shows up to two lines. |
+| Active (`is_active`) | off | The banner shows only while this is on |
+| Visitors can dismiss it (`is_dismissable`) | off | Shows a close button on the banner |
+| Starts (`starts_at`) | empty | The banner is hidden before this time. Empty means "now". |
+| Ends (`ends_at`) | empty | The banner is hidden after this time. Empty means "no end". Must be at or after **Starts**. |
+| Show on Public Pages (`show_on_frontend`) | on | Show the banner to guests |
+| Show on Dashboard (`show_on_dashboard`) | on | Show the banner to signed-in users |
+
+The module saves the admin who created the announcement in `created_by`.
+
+### Who sees which banner
+
+The audience depends on whether the visitor is signed in, not on the page. Guests see announcements with **Show on Public Pages** on. Signed-in users see announcements with **Show on Dashboard** on, on every page they visit.
+
+Only one banner shows at a time: the newest active announcement for that visitor's audience. An announcement is active when **Active** is on and the current time is inside its schedule. The check runs on every request, so you need no scheduled job.
+
+For example, to warn customers about maintenance on Saturday, create an announcement with only **Show on Dashboard** on, **Starts** set to Friday morning, and **Ends** set to Saturday night.
+
+### Dismissing a banner
+
+When **Visitors can dismiss it** is on, the banner has a close button. Clicking it sends `POST /announcements/{announcement}/dismiss` (route `announcements.dismiss`). The server sets a cookie with the announcement's ID for one year and sends the page back without the banner.
+
+The cookie holds one ID. When you publish a new announcement, visitors see it even if they closed the old one. To show a closed banner again, create a new announcement instead of editing the old one.
+
+### Using the announcement in your own code
+
+The module shares the banner's data with every Inertia page as the `announcement` prop. It is `null` when there is nothing to show.
+
+```ts
+type Announcement = {
+    id: number;
+    text: string; // HTML, sanitized on the server
+    is_dismissable: boolean;
+    show_on_frontend: boolean;
+    show_on_dashboard: boolean;
+};
+```
+
+On the server, the `Announcement::active()` scope returns the active announcements, newest first:
+
+```php
+use Modules\Announcements\Models\Announcement;
+
+$current = Announcement::active()->where('show_on_dashboard', true)->first();
+```
+
+## Customizing
+
+The module is yours to change. It adds the banner through core's `app::page.before` slot, so you do not edit any layout.
+
+| To change | Edit |
+| --- | --- |
+| The banner's look (color, height, close button) | `AnnouncementBanner` in `modules/announcements/resources/js/components/` |
+| When the banner shows on the client | `AnnouncementBannerSlot` in the same folder |
+| How the page moves down to make room for the banner | `modules/announcements/resources/css/style.css` |
+| Which announcement is shared | `shareInertiaData()` in `modules/announcements/src/Providers/AnnouncementsServiceProvider.php` |
+
+The banner is indigo by default. For example, to use your theme's primary color, replace `bg-indigo-600` and `dark:bg-indigo-700` with `bg-primary`:
+
+<Tabs groupId="stack">
+<TabItem value="vue" label="Vue">
+
+```vue title="modules/announcements/resources/js/components/AnnouncementBanner.vue"
+<div
+    v-if="open"
+    data-announcement-banner
+    class="sticky inset-x-0 top-0 z-50 flex min-h-16 items-center bg-primary"
+>
+```
+
+</TabItem>
+<TabItem value="react" label="React">
+
+```tsx title="modules/announcements/resources/js/components/AnnouncementBanner.tsx"
+<div
+    data-announcement-banner
+    className={cn(
+        'sticky inset-x-0 top-0 z-50 flex min-h-16 items-center bg-primary transition-all duration-300',
+        // ...
+    )}
+>
+```
+
+</TabItem>
+</Tabs>
+
+Keep the `data-announcement-banner` attribute: `style.css` uses it to move the header and sidebar down while the banner is shown. If you change the banner's height (`min-h-16`), set `--announcement-banner-spaces` in `style.css` to the same number.
+
+:::note
+The server always sanitizes `text`, because the banner renders it as HTML. Keep the `SanitizedHtml` cast on the `Announcement` model if you change it.
+:::
+
+## Admin panel
+
+Announcements is a top-level item in the admin panel. The table shows the message, **Active**, **Dismissable**, the schedule, and who created each announcement. You can filter by **Active** and delete several announcements at once.
+
+<Screenshot src="modules/announcements/admin-announcement-edit" alt="Editing an announcement in the admin panel" />
+
+To open it, a user needs two permissions: `access admin panel` to enter the panel, and `manage announcements`. The module creates `manage announcements` on install but gives it to nobody. Users with the `admin` role pass every check. To give both permissions to another role, run this in a seeder (or `php artisan tinker`) after `modules:seed` has created the permission:
+
+```php
+use Spatie\Permission\Models\Role;
+
+Role::findOrCreate('announcements editor')->syncPermissions(['access admin panel', 'manage announcements']);
+```
+
+See [Authorization](../core/authorization.md).
+
+## Testing notes
 
 ```bash
-php artisan test --testsuite=Modules --filter=Announcements
-npx playwright test --project="@Announcements*"
+php artisan test modules/announcements/tests
+npx playwright test --project="@announcements*"
 ```
+
+See [Testing](../development/testing.md) for the shared test setup.
+
+The Playwright tests check the banner on public pages and the dashboard, dismissal across reloads, and the schedule window.
