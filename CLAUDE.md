@@ -30,73 +30,107 @@ This is a Docusaurus-based documentation site for **Saucebase** — a modular La
 
 ## Documentation Structure
 
+The docs are the **single source of truth** for Saucebase. Module READMEs will become a short
+summary that links here, so a module page must hold everything a developer needs.
+
 ```
 docs/
-├── index.md                    # Landing page (slug: /)
-├── getting-started/            # Installation, configuration, directory structure
-├── fundamentals/               # Features: modules, SSR, routing, dialogs, etc.
-├── modules/                    # Individual module docs: auth, settings, billing, etc.
-├── architecture/               # Philosophy, module system, frontend, backend
-├── development/                # Commands, git workflow, testing guide
-├── guidelines/                 # Coding guidelines: Laravel, JavaScript
-└── reference/                  # Troubleshooting, glossary
+├── index.md              # Introduction (slug: /)
+├── getting-started/      # Installation, configuration, directory structure
+├── core/                 # What saucebase/core gives every app: modules, templates, navigation, settings, admin, ...
+├── modules/              # One page per public module, plus an overview
+├── templates/            # One page per public template
+├── development/          # Testing, contributing
+└── reference/            # Artisan commands, troubleshooting
 ```
 
 ### Sidebar categories (sidebars.ts)
 
-Getting Started → Features → Modules → Architecture → Development → Guidelines → Reference
+Getting Started → Core → Modules → Templates → Development → Reference
+
+Only **public** repos get pages (modules: ai-chat, announcements, auth, billing, blog,
+coming-soon, roadmap, themes; templates: chat). Private ones (tenancy, api-tokens, newsletter,
+packages, notes, uptime) are not documented here.
 
 ## Writing Documentation
 
-### Tone
+### Style: Laravel docs
 
-- Write to "you" — conversational, not formal ("you'll need to", "Saucebase makes this easy")
-- Use active voice
-- Simple words; avoid idioms ("start quickly" not "hit the ground running")
-- Readers have basic Laravel/Vue knowledge but may not be native English speakers
-- Every sentence should earn its place — clear and concise, not terse
+Write like laravel.com/docs: a short `## Introduction`, then task-shaped `##` sections
+("Installing a module", "Adding a navigation link"), each with a sentence or two and a code example.
+Show, then explain. No marketing, no history, no "why we built it".
 
-### Saucebase Philosophy
+- Simple, general English. Many readers are not native speakers. Short sentences, common words.
+- Write to "you", active voice, present tense.
+- Technical only where it helps. Name a class or file when the reader will touch it, not to show depth.
+- Pragmatic over complete: the 80% path first. Edge cases only when people hit them.
+- Use a real-world example when a concept is abstract ("a blog adds its posts to the sitemap").
+- One idea per paragraph, 1–3 sentences. Tables for options, env vars and commands.
+- Never invent: every command, option, env var, config key, class and path must exist in the code.
+- Readers include AI coding agents: exact names, copy-pasteable commands, no ambiguity.
 
-When writing about *why* Saucebase or its value proposition:
+### Framework neutrality
 
-- **Lead with what you gain**, not what others lack. Never frame competitors or traditional approaches negatively.
-- **Core message**: The foundation is built. Focus on your product.
-- **Four pillars**: (1) Full code ownership from day one, (2) months of pre-built production work, (3) enterprise-grade architecture and tooling, (4) DX that gets out of your way.
-- **Avoid**: "No 3am emergencies", "trapped", "pray updates don't break", "fighting architecture" — these are negative framings we've moved away from.
-- **Use**: "you own", "yours from day one", "production-ready", "skip straight to building your product", "months already built".
+Saucebase ships Vue 3 and React. Never say "VILT". When frontend code is needed, show both
+using Docusaurus tabs:
+
+~~~mdx
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+<Tabs groupId="stack">
+<TabItem value="vue" label="Vue">
+...
+</TabItem>
+<TabItem value="react" label="React">
+...
+</TabItem>
+</Tabs>
+~~~
+
+### Philosophy (intro and module overviews only)
+
+Lead with what you gain, never what others lack. Core message: the foundation is built, focus on
+your product. You own the code from day one.
 
 ### Page Structure
 
-1. **Overview** — One paragraph: what this feature is
-2. **How to use** — Steps or examples, simple to complete
-3. **Next Steps** — Links to related pages
+1. `## Introduction` — one paragraph: what it is, when you use it
+2. Task sections — how to use it, with code
+3. Configuration / reference tables — if any
+4. No "Next steps" lists of everything; link inline where it helps
+
+Module pages: Introduction (what you get, as a short list) → Installation → Configuration →
+Usage → Customizing → Admin panel (if any) → Testing notes (if any).
 
 ### Admonitions
 
-- `:::tip` — helpful shortcuts or best practices
-- `:::note` — prerequisites or context
-- `:::warning` — actions with side effects (e.g. migrations)
-- `:::danger` — security or data-loss risks
+- `:::tip` — shortcut or best practice
+- `:::note` — prerequisite or context
+- `:::warning` — side effects (migrations, overwrites)
+- `:::danger` — security or data loss
 
 ### Code Blocks
 
-Always include the file path via the title attribute:
+Include the file path via `title` when the code lives in a file:
 
 ~~~
-```php title="app/Models/User.php"
+```php title="app/Providers/AppServiceProvider.php"
 ```
 ~~~
+
+Shell commands get `bash` and no title.
 
 ### Frontmatter
 
 ```yaml
 ---
-sidebar_position: 1
 title: Page Title
 description: Clear, concise description (50-160 characters)
 ---
 ```
+
+Order comes from `sidebars.ts`, not `sidebar_position`.
 
 ## Special Files
 
@@ -106,7 +140,8 @@ description: Clear, concise description (50-160 characters)
 
 - **Main Repository**: [saucebase-dev/saucebase](https://github.com/saucebase-dev/saucebase) — The Laravel SaaS starter kit
 - **Auth Module**: [saucebase-dev/auth](https://github.com/saucebase-dev/auth)
-- **Settings Module**: [saucebase-dev/settings](https://github.com/saucebase-dev/settings)
+- **Core**: [saucebase-dev/core](https://github.com/saucebase-dev/core)
+- **Installer**: [saucebase-dev/installer](https://github.com/saucebase-dev/installer)
 
 ## Deployment
 

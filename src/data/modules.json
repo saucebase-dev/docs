@@ -1,106 +1,53 @@
 {
-  "core": [
-    {
-      "icon": "lucide:terminal",
-      "name": "One-command setup",
-      "description": "Docker, SSL, DB, assets — running in minutes",
-      "details": "`bash bin/setup-env` spins up Docker containers (MySQL, Redis, Mailpit), generates self-signed SSL certificates, installs PHP and Node dependencies, runs migrations, and builds frontend assets. No local PHP or MySQL required."
-    },
-    {
-      "icon": "lucide:zap",
-      "name": "Hot reload (HMR)",
-      "description": "Instant browser updates with no page refresh",
-      "details": "Vite's Hot Module Replacement updates only the changed module in the browser instantly, without a full page reload. Your Vue component state is preserved across edits."
-    },
-    {
-      "icon": "lucide:route",
-      "name": "Type-safe routes",
-      "description": "Ziggy generates TypeScript helpers from Laravel routes",
-      "details": "Ziggy exports all named Laravel routes to the frontend as a typed object. You get autocompletion and compile-time errors when calling `route('user.profile', { id })` instead of building URLs by hand."
-    },
-    {
-      "icon": "lucide:monitor",
-      "name": "SSR opt-in",
-      "description": "Per-page server-side rendering for SEO",
-      "details": "Add `->withSSR()` to any `Inertia::render()` call to server-render that page. The SSR server starts automatically with `composer dev`. Use it for public SEO pages; authenticated pages skip it by default."
-    },
-    {
-      "icon": "lucide:layout-dashboard",
-      "name": "Filament admin",
-      "description": "Full admin panel included out of the box",
-      "details": "Filament 5 is pre-configured with a custom theme and dark mode. Modules like Billing, Roadmap, and Announcements register their own Filament resources automatically — no manual setup needed."
-    },
-    {
-      "icon": "lucide:palette",
-      "name": "Dark / light mode",
-      "description": "Theme switching built in",
-      "details": "A CSS variable-based theme system lets users toggle between dark and light mode. The preference is persisted in localStorage and respected on every page load, including SSR."
-    },
-    {
-      "icon": "lucide:component",
-      "name": "shadcn-vue UI",
-      "description": "Pre-integrated component library",
-      "details": "A curated set of accessible components (Button, Dialog, Dropdown, Table, and more) from shadcn-vue, pre-integrated with Tailwind CSS 4. Components are copied into your codebase — you own and modify them freely."
-    },
-    {
-      "icon": "lucide:shield-check",
-      "name": "PHPStan level 5",
-      "description": "Static analysis on every commit",
-      "details": "Static analysis runs on every commit via a pre-commit hook and in CI. Level 5 catches undefined variables, wrong argument types, and unreachable code without requiring full type annotations across the codebase."
-    },
-    {
-      "icon": "lucide:test-tube-2",
-      "name": "Playwright E2E",
-      "description": "End-to-end tests pre-configured",
-      "details": "End-to-end tests run against a real browser with a seeded test database. Module tests are co-located in `modules/*/tests/e2e/`. A custom `SaucebasePage` helper provides common actions like login and navigation."
-    },
-    {
-      "icon": "lucide:git-commit-horizontal",
-      "name": "Commitlint",
-      "description": "Conventional commits enforced",
-      "details": "Conventional commit format (`feat:`, `fix:`, `chore:`, etc.) is enforced by a commit-msg hook. This feeds into automated changelog generation and keeps `git log` readable across the team."
-    }
-  ],
   "modules": [
     {
       "id": "auth",
       "title": "Auth",
-      "description": "Complete authentication system with login, registration, magic link (passwordless), password reset, email verification, and OAuth integration (Google, GitHub).",
+      "description": "Login, registration, social login, passkeys, magic links, email verification, password reset, impersonation and user admin.",
       "color": "#7c3aed",
       "logo": "lucide:lock",
       "badge": "free",
       "href": "/modules/auth",
-      "frameworks": ["vue", "react"],
+      "frameworks": [
+        "vue",
+        "react"
+      ],
       "features": [
         {
           "icon": "lucide:log-in",
           "name": "Login & Register",
-          "description": "Login, registration, and password reset flows",
-          "details": "Full login, registration, and password reset flows with pre-built Vue pages, form validation, rate limiting, and redirect handling after authentication."
+          "description": "Email and password sign-in, sign-up and password reset",
+          "details": "Email and password sign-in, sign-up and password reset"
         },
         {
-          "icon": "lucide:mail",
-          "name": "Email Verification",
-          "description": "Verify user emails on signup",
-          "details": "Users receive a verification email after registration. Protected routes can require a verified email via the `verified` middleware. A resend flow is included."
-        },
-        {
-          "icon": "lucide:github",
+          "icon": "lucide:share-2",
           "name": "Social Login",
-          "description": "Google and GitHub login",
-          "details": "Users can sign in with Google or GitHub. New accounts are created automatically, and existing accounts are linked by email."
+          "description": "Google and GitHub through Socialite",
+          "details": "Google and GitHub through Socialite"
         },
         {
-          "icon": "lucide:user-check",
+          "icon": "lucide:fingerprint",
+          "name": "Passkeys",
+          "description": "Passwordless sign-in with WebAuthn",
+          "details": "Passwordless sign-in with WebAuthn"
+        },
+        {
+          "icon": "lucide:wand-sparkles",
+          "name": "Magic Links",
+          "description": "Sign in from a link sent by email",
+          "details": "Sign in from a link sent by email"
+        },
+        {
+          "icon": "lucide:user-cog",
           "name": "Impersonation",
-          "description": "Log in as any user from the admin panel",
-          "details": "Admins can impersonate any user directly from the Filament admin panel. A banner shows when impersonation is active, and you can switch back to your account at any time."
+          "description": "Admins sign in as a user to help them",
+          "details": "Admins sign in as a user to help them"
         },
         {
-          "icon": "lucide:link",
-          "name": "Magic Link",
-          "description": "Passwordless login via email",
-          "details": "Users enter their email and receive a signed, time-limited login link. No password required. Powered by a signed URL with a 15-minute expiry and single-use enforcement."
+          "icon": "lucide:users",
+          "name": "User Admin",
+          "description": "Manage users and roles in the admin panel",
+          "details": "Manage users and roles in the admin panel"
         }
       ],
       "dependencies": []
@@ -108,153 +55,153 @@
     {
       "id": "billing",
       "title": "Billing",
-      "description": "Subscription management and payment processing via Stripe with checkout sessions, billing portal, invoices, and webhook processing.",
+      "description": "Stripe checkout, subscriptions, free trials, customer portal, invoices, plan limits, promotions and a revenue dashboard.",
       "color": "#16a34a",
       "logo": "lucide:credit-card",
       "badge": "free",
       "href": "/modules/billing",
-      "frameworks": ["vue"],
+      "frameworks": [
+        "vue",
+        "react"
+      ],
       "features": [
         {
           "icon": "lucide:shopping-cart",
           "name": "Checkout",
-          "description": "Multi-step checkout flow",
-          "details": "A hosted checkout collects customer details and redirects to a payment page. Supports one-time payments and recurring subscriptions."
+          "description": "Stripe-hosted checkout, or the module's own page",
+          "details": "Stripe-hosted checkout, or the module's own page"
         },
         {
           "icon": "lucide:refresh-cw",
           "name": "Subscriptions",
-          "description": "Manage subscription lifecycle",
-          "details": "Create, cancel, and resume subscriptions. Status changes are kept in sync automatically via webhooks — no manual polling needed."
+          "description": "Trials, cancel at period end, resume",
+          "details": "Trials, cancel at period end, resume"
         },
         {
-          "icon": "lucide:receipt",
-          "name": "Billing Portal",
-          "description": "Let users manage their own billing",
-          "details": "Users are redirected to a hosted billing portal where they can update payment methods, download invoices, and cancel or modify their subscription."
+          "icon": "lucide:refresh-ccw-dot",
+          "name": "Catalog Sync",
+          "description": "Products and prices pulled from Stripe",
+          "details": "Products and prices pulled from Stripe"
+        },
+        {
+          "icon": "lucide:gauge",
+          "name": "Plan Limits",
+          "description": "Check what a plan allows from your code",
+          "details": "Check what a plan allows from your code"
         },
         {
           "icon": "lucide:webhook",
           "name": "Webhooks",
-          "description": "Reliable payment event processing",
-          "details": "Payment events are verified and processed reliably. Duplicate events are safely ignored, and failed payments update subscription status automatically."
+          "description": "Idempotent and safe to retry",
+          "details": "Idempotent and safe to retry"
+        },
+        {
+          "icon": "lucide:chart-line",
+          "name": "Revenue Dashboard",
+          "description": "MRR and trends in the admin panel",
+          "details": "MRR and trends in the admin panel"
         }
       ],
-      "dependencies": ["auth"]
+      "dependencies": [
+        "auth"
+      ]
     },
     {
-      "id": "roadmap",
-      "title": "Roadmap",
-      "description": "Public roadmap with feature requests, voting, moderation, six statuses, and a Filament admin panel.",
-      "color": "#f59e0b",
-      "logo": "lucide:map",
-      "badge": "free",
-      "href": "/modules/roadmap",
-      "frameworks": ["vue"],
+      "id": "ai-chat",
+      "title": "AI Chat",
+      "color": "#0ea5e9",
+      "logo": "lucide:message-square",
+      "badge": "new",
+      "href": "/modules/ai-chat",
+      "dependencies": [
+        "auth"
+      ],
+      "description": "Streaming AI chat with history, web search, image generation, account-aware tools, monthly limits per plan and a model picker.",
       "features": [
         {
-          "icon": "lucide:lightbulb",
-          "name": "Feature Requests",
-          "description": "Users suggest features and bugs",
-          "details": "Users submit ideas and bug reports on a public roadmap. Posts include a title, description, and category. Admins can edit or remove any post from the Filament panel."
+          "icon": "lucide:message-square",
+          "name": "Streaming Chat",
+          "description": "Replies stream in as they are written",
+          "details": "Replies stream in as they are written"
         },
         {
-          "icon": "lucide:thumbs-up",
-          "name": "Voting",
-          "description": "Vote on what matters most",
-          "details": "Authenticated users can upvote or downvote ideas. Vote counts are displayed publicly and used to rank items on the board."
+          "icon": "lucide:history",
+          "name": "History",
+          "description": "Conversations are saved per user",
+          "details": "Conversations are saved per user"
         },
         {
-          "icon": "lucide:arrow-up-down",
-          "name": "Sorting",
-          "description": "Sort by votes, newest, or oldest",
-          "details": "Users can sort the roadmap by most voted, newest, or oldest. The default view shows the most popular ideas first."
+          "icon": "lucide:globe",
+          "name": "Web Search",
+          "description": "Answers from the web with sources",
+          "details": "Answers from the web with sources"
         },
         {
-          "icon": "lucide:layout-dashboard",
-          "name": "Admin Panel",
-          "description": "Moderate and manage roadmap items",
-          "details": "Admins can review, approve, reject, and update the status of any roadmap item from the Filament admin panel."
+          "icon": "lucide:image",
+          "name": "Image Generation",
+          "description": "Create images from a prompt",
+          "details": "Create images from a prompt"
+        },
+        {
+          "icon": "lucide:gauge",
+          "name": "Plan Limits",
+          "description": "Monthly message and image limits per plan",
+          "details": "Monthly message and image limits per plan"
+        },
+        {
+          "icon": "lucide:cpu",
+          "name": "Many Providers",
+          "description": "OpenAI, Anthropic, Gemini and more via laravel/ai",
+          "details": "OpenAI, Anthropic, Gemini and more via laravel/ai"
         }
       ],
-      "dependencies": ["auth"]
+      "frameworks": [
+        "vue",
+        "react"
+      ]
     },
     {
       "id": "announcements",
       "title": "Announcements",
-      "description": "Site-wide announcement banners with scheduling, audience targeting, and cookie-based dismissal — managed from the Filament admin panel.",
+      "description": "Site-wide banners at the top of every page, scheduled, aimed at guests or signed-in users, and dismissible.",
       "color": "#6366f1",
       "logo": "lucide:megaphone",
       "badge": "free",
       "href": "/modules/announcements",
-      "frameworks": ["vue"],
+      "frameworks": [
+        "vue",
+        "react"
+      ],
       "features": [
         {
-          "icon": "lucide:layout-template",
+          "icon": "lucide:megaphone",
           "name": "Banner",
-          "description": "Fixed bar above the nav on every page",
-          "details": "A fixed bar rendered above the navigation on every page. Built with an Inertia shared prop so it works with SSR and client-side navigation without additional requests."
+          "description": "A sticky bar on every page",
+          "details": "A sticky bar on every page"
         },
         {
           "icon": "lucide:calendar",
           "name": "Scheduling",
-          "description": "Set start and end times for banners",
-          "details": "Set a `starts_at` and `ends_at` timestamp on any announcement. Visibility is evaluated on every request — no cron job or queue worker needed."
+          "description": "Start and end dates",
+          "details": "Start and end dates"
         },
         {
           "icon": "lucide:users",
-          "name": "Audience Targeting",
-          "description": "Show on public, authenticated pages, or both",
-          "details": "Control whether the banner appears on public (unauthenticated) pages, authenticated pages, or both. Configured independently per announcement."
+          "name": "Audience",
+          "description": "Guests, signed-in users, or both",
+          "details": "Guests, signed-in users, or both"
         },
         {
-          "icon": "lucide:x-circle",
+          "icon": "lucide:x",
           "name": "Dismissal",
-          "description": "Cookie-based dismissal, no database writes",
-          "details": "A ✕ button lets users permanently dismiss a banner. The dismissed state is stored in a cookie (1-year expiry) with no database writes. A new announcement with a different ID will reappear regardless."
+          "description": "Closed for a year, by cookie",
+          "details": "Closed for a year, by cookie"
         },
         {
           "icon": "lucide:layout-dashboard",
           "name": "Admin Panel",
-          "description": "Filament CRUD for managing announcements",
-          "details": "Create, edit, and delete announcements in Filament. The rich text editor supports bold, italic, underline, links, and lists for formatting banner content."
-        }
-      ],
-      "dependencies": ["auth"]
-    },
-    {
-      "id": "themes",
-      "title": "Themes",
-      "description": "Visual theme editor for designing your app's colors, fonts, radius, and shadows. Pick a built-in theme or build your own, then bake it into CSS — no runtime overhead.",
-      "color": "#a855f7",
-      "logo": "lucide:palette",
-      "badge": "free",
-      "href": "/modules/themes",
-      "frameworks": ["vue"],
-      "features": [
-        {
-          "icon": "lucide:palette",
-          "name": "Built-in Themes",
-          "description": "Ready-to-use themes included",
-          "details": "Curated built-in themes are included, each fully defining colors, fonts, radius, and shadows for both light and dark mode."
-        },
-        {
-          "icon": "lucide:sliders-horizontal",
-          "name": "Visual Editor",
-          "description": "Live color, font, radius, and shadow editing",
-          "details": "A floating panel on every page lets you edit every visual token live. Changes preview instantly in both light and dark mode without a page reload."
-        },
-        {
-          "icon": "lucide:sun-moon",
-          "name": "Dark & Light Mode",
-          "description": "Full dark/light support for every theme",
-          "details": "Every theme defines separate color sets for light and dark mode. A per-field sync toggle lets you lock values to be identical across modes or edit them independently."
-        },
-        {
-          "icon": "lucide:file-code",
-          "name": "Baked CSS",
-          "description": "Export your theme as static CSS",
-          "details": "Once you're happy with a design, run one command to write the theme into a static CSS file. No database reads or runtime overhead — your styles ship as plain CSS."
+          "description": "Write and schedule banners",
+          "details": "Write and schedule banners"
         }
       ],
       "dependencies": []
@@ -262,184 +209,179 @@
     {
       "id": "blog",
       "title": "Blog",
-      "description": "Full-featured blog with posts, categories, tags, and a Filament admin panel for content management.",
+      "description": "Public blog with posts, categories and tags, scheduling, draft preview, redirects for changed URLs, RSS and SEO.",
       "color": "#ec4899",
       "logo": "lucide:newspaper",
       "badge": "new",
       "href": "/modules/blog",
-      "frameworks": ["vue"],
+      "frameworks": [
+        "vue",
+        "react"
+      ],
       "features": [
         {
           "icon": "lucide:file-text",
           "name": "Posts",
-          "description": "Create and manage blog posts",
-          "details": "Create and publish blog posts with a rich text editor, slug, excerpt, cover image, and publish date. Supports draft and scheduled publishing."
+          "description": "Rich text editor and cover images",
+          "details": "Rich text editor and cover images"
         },
         {
-          "icon": "lucide:tag",
+          "icon": "lucide:tags",
           "name": "Categories & Tags",
-          "description": "Organize content with categories and tags",
-          "details": "Organize posts into hierarchical categories and tag them for filtering. Category and tag archive pages are automatically generated with pagination."
+          "description": "Organize posts and browse by topic",
+          "details": "Organize posts and browse by topic"
         },
         {
-          "icon": "lucide:layout-dashboard",
-          "name": "Admin Panel",
-          "description": "Filament admin panel for content management",
-          "details": "Manage all blog content from Filament with draft/published status, scheduled publishing, and bulk actions for efficient content management."
+          "icon": "lucide:calendar-clock",
+          "name": "Scheduling & Preview",
+          "description": "Publish later, preview drafts",
+          "details": "Publish later, preview drafts"
         },
         {
-          "icon": "lucide:search",
-          "name": "SEO Optimized",
-          "description": "Meta tags, Open Graph, and structured data for every post",
-          "details": "Each post gets its own meta title, description, Open Graph image, and JSON-LD structured data for rich search results and social sharing previews."
+          "icon": "lucide:corner-down-right",
+          "name": "Old Links Redirect",
+          "description": "Changed URLs keep working",
+          "details": "Changed URLs keep working"
+        },
+        {
+          "icon": "lucide:rss",
+          "name": "SEO & RSS",
+          "description": "Meta tags, JSON-LD and a feed",
+          "details": "Meta tags, JSON-LD and a feed"
         }
       ],
-      "dependencies": ["auth"]
+      "dependencies": []
     },
     {
-      "id": "webhooks",
-      "title": "Webhooks",
-      "description": "Send reliable HTTP callbacks to external services when events occur in your app, with delivery logs and retry handling.",
-      "color": "#6b7280",
-      "logo": "lucide:webhook",
-      "badge": "coming-soon",
-      "href": "#",
-      "frameworks": ["vue"],
+      "id": "coming-soon",
+      "title": "Coming Soon",
+      "color": "#f59e0b",
+      "logo": "lucide:clock",
+      "badge": "new",
+      "href": "/modules/coming-soon",
+      "dependencies": [],
+      "description": "Show visitors a Coming Soon page until you launch, while admins browse the real site.",
       "features": [
         {
-          "icon": "lucide:zap",
-          "name": "Event Triggers",
-          "description": "Fire webhooks on any app event",
-          "details": "Register listeners for any application event and automatically dispatch an HTTP POST to configured endpoints. Supports custom payloads and per-event endpoint routing."
+          "icon": "lucide:file-pen",
+          "name": "Editable Page",
+          "description": "Write the page in the admin panel",
+          "details": "Write the page in the admin panel"
         },
         {
-          "icon": "lucide:list",
-          "name": "Delivery Logs",
-          "description": "Inspect every webhook attempt",
-          "details": "Every delivery attempt is logged with the request body, response status, and latency. Browse the full history from the admin panel to diagnose issues."
+          "icon": "lucide:toggle-right",
+          "name": "One Switch",
+          "description": "Turn it on and off in the admin",
+          "details": "Turn it on and off in the admin"
         },
         {
-          "icon": "lucide:refresh-cw",
-          "name": "Retry Handling",
-          "description": "Automatic retries with exponential backoff",
-          "details": "Failed deliveries are retried automatically with exponential backoff. You can also trigger a manual retry from the delivery log for any failed attempt."
-        },
-        {
-          "icon": "lucide:bell-off",
-          "name": "Failure Alerts",
-          "description": "Get notified when deliveries fail repeatedly",
-          "details": "After a configurable number of consecutive failures, an alert is sent to the team. Endpoints can be temporarily disabled to prevent noise during known outages."
-        }
-      ],
-      "dependencies": ["auth"]
-    },
-    {
-      "id": "integrations",
-      "title": "Integrations",
-      "description": "Connect your app with third-party services like Slack, Zapier, and more through a unified integration layer.",
-      "color": "#6b7280",
-      "logo": "lucide:blocks",
-      "badge": "coming-soon",
-      "href": "#",
-      "frameworks": ["vue"],
-      "features": [
-        {
-          "icon": "lucide:slack",
-          "name": "Slack",
-          "description": "Send notifications to Slack channels",
-          "details": "Post messages to any Slack channel when events occur in your app. Supports custom message formatting, channel routing per event type, and OAuth app installation."
-        },
-        {
-          "icon": "lucide:webhook",
-          "name": "Zapier",
-          "description": "Trigger Zapier workflows from your app",
-          "details": "Connect to thousands of apps via Zapier triggers. Any event in your app can kick off a Zapier workflow without custom code."
-        },
-        {
-          "icon": "lucide:plug",
-          "name": "Custom Connections",
-          "description": "Build your own integration adapters",
-          "details": "A driver-based integration layer lets you implement custom adapters for any third-party service. Register them alongside the built-in drivers with no framework changes."
-        },
-        {
-          "icon": "lucide:layers",
-          "name": "Unified Layer",
-          "description": "One API for all integrations",
-          "details": "All integrations share a common interface for connecting, sending events, and handling credentials. Switching or adding providers requires no changes to your event code."
-        }
-      ],
-      "dependencies": ["auth"]
-    },
-    {
-      "id": "notifications",
-      "title": "Notifications",
-      "description": "In-app and email notifications with templates, user preferences, and delivery tracking for every channel.",
-      "color": "#6b7280",
-      "logo": "lucide:bell",
-      "badge": "coming-soon",
-      "href": "#",
-      "frameworks": ["vue"],
-      "features": [
-        {
-          "icon": "lucide:bell",
-          "name": "In-App",
-          "description": "Real-time notifications inside the app",
-          "details": "Notifications appear in a dropdown bell menu and are marked read on open. Unread count is updated in real time via broadcasting without a full page reload."
-        },
-        {
-          "icon": "lucide:mail",
-          "name": "Email",
-          "description": "Transactional email notifications",
-          "details": "Each notification type has a corresponding email template. Emails are queued and sent via Laravel's mail system — swap the driver (SMTP, Mailgun, SES) in the config."
-        },
-        {
-          "icon": "lucide:file-text",
-          "name": "Templates",
-          "description": "Editable notification templates",
-          "details": "In-app and email notification content is defined in template classes. Subject, body, and action URL are customizable per notification type without touching core code."
-        },
-        {
-          "icon": "lucide:sliders-horizontal",
-          "name": "Preferences",
-          "description": "Per-channel user preferences",
-          "details": "Users control which notifications they receive and on which channels from a preferences page. Preferences are evaluated before dispatch — muted channels are skipped entirely."
-        }
-      ],
-      "dependencies": ["auth"]
-    },
-    {
-      "id": "analytics",
-      "title": "Analytics",
-      "description": "Track pageviews, custom events, and user behavior with a privacy-friendly built-in dashboard — no third-party scripts.",
-      "color": "#6b7280",
-      "logo": "lucide:bar-chart-3",
-      "badge": "coming-soon",
-      "href": "#",
-      "frameworks": ["vue"],
-      "features": [
-        {
-          "icon": "lucide:eye",
-          "name": "Pageviews",
-          "description": "Automatic pageview tracking",
-          "details": "Every page navigation is tracked automatically via an Inertia event listener. No script tags or manual calls needed — views are recorded server-side with referrer and path."
-        },
-        {
-          "icon": "lucide:mouse-pointer-click",
-          "name": "Custom Events",
-          "description": "Track any user action",
-          "details": "Fire custom events from anywhere in the frontend with a single helper call. Events are batched and sent to a lightweight endpoint that writes them to the analytics store."
-        },
-        {
-          "icon": "lucide:layout-dashboard",
-          "name": "Dashboard",
-          "description": "Built-in analytics dashboard",
-          "details": "A Filament dashboard page visualises pageviews, unique visitors, top pages, and custom event counts over configurable date ranges. No third-party service required."
+          "icon": "lucide:route",
+          "name": "Route Exceptions",
+          "description": "Keep some routes open, with wildcards",
+          "details": "Keep some routes open, with wildcards"
         },
         {
           "icon": "lucide:shield",
-          "name": "Privacy First",
-          "description": "No cookies, no third-party scripts",
-          "details": "All data is stored in your own database. No cookies are set, no external scripts are loaded, and no personal data leaves your server — fully GDPR-compliant by default."
+          "name": "Admin Banner",
+          "description": "Admins see the site and a reminder",
+          "details": "Admins see the site and a reminder"
+        }
+      ],
+      "frameworks": [
+        "vue",
+        "react"
+      ]
+    },
+    {
+      "id": "roadmap",
+      "title": "Roadmap",
+      "description": "Public roadmap board with feature requests, upvotes, comments, team replies and duplicate merging.",
+      "color": "#f59e0b",
+      "logo": "lucide:map",
+      "badge": "free",
+      "href": "/modules/roadmap",
+      "frameworks": [
+        "vue",
+        "react"
+      ],
+      "features": [
+        {
+          "icon": "lucide:kanban",
+          "name": "Public Board",
+          "description": "Planned, In Progress, Shipped and Backlog",
+          "details": "Planned, In Progress, Shipped and Backlog"
+        },
+        {
+          "icon": "lucide:thumbs-up",
+          "name": "Upvotes",
+          "description": "Users vote for what they want",
+          "details": "Users vote for what they want"
+        },
+        {
+          "icon": "lucide:message-circle",
+          "name": "Comments & Replies",
+          "description": "Discuss requests with your team",
+          "details": "Discuss requests with your team"
+        },
+        {
+          "icon": "lucide:merge",
+          "name": "Merge Duplicates",
+          "description": "Combine requests and their votes",
+          "details": "Combine requests and their votes"
+        },
+        {
+          "icon": "lucide:mail",
+          "name": "Status Emails",
+          "description": "Voters hear when status changes",
+          "details": "Voters hear when status changes"
+        }
+      ],
+      "dependencies": [
+        "auth"
+      ]
+    },
+    {
+      "id": "themes",
+      "title": "Themes",
+      "description": "Visual theme editor with live preview. Bake a theme into theme.css, and theme the admin panel too.",
+      "color": "#a855f7",
+      "logo": "lucide:palette",
+      "badge": "free",
+      "href": "/modules/themes",
+      "frameworks": [
+        "vue",
+        "react"
+      ],
+      "features": [
+        {
+          "icon": "lucide:swatch-book",
+          "name": "Built-in Themes",
+          "description": "Start from a ready theme",
+          "details": "Start from a ready theme"
+        },
+        {
+          "icon": "lucide:palette",
+          "name": "Visual Editor",
+          "description": "Colors, fonts, radius and shadows, live",
+          "details": "Colors, fonts, radius and shadows, live"
+        },
+        {
+          "icon": "lucide:sun-moon",
+          "name": "Light & Dark",
+          "description": "Both modes for every theme",
+          "details": "Both modes for every theme"
+        },
+        {
+          "icon": "lucide:file-code",
+          "name": "Baked CSS",
+          "description": "Save the theme to theme.css",
+          "details": "Save the theme to theme.css"
+        },
+        {
+          "icon": "lucide:layout-dashboard",
+          "name": "Admin Theme",
+          "description": "Match the admin panel to your app",
+          "details": "Match the admin panel to your app"
         }
       ],
       "dependencies": []

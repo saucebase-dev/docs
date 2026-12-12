@@ -141,12 +141,12 @@ const config: Config = {
               to: '/',
             },
             {
-              label: 'Architecture',
-              to: '/architecture/overview',
+              label: 'Installation',
+              to: '/getting-started/installation',
             },
             {
-              label: 'Features',
-              to: '/fundamentals/modules',
+              label: 'Modules',
+              to: '/core/modules',
             },
           ],
         },
