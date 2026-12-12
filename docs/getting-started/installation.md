@@ -240,10 +240,12 @@ On the native driver, `composer dev` already runs Vite. On Docker, run `npm run 
 
 ### Connecting your AI agent
 
-Core and every module ship Laravel Boost guidelines and skills. To give them to your agent, run this and pick your agent:
+Core and every module ship Laravel Boost guidelines and skills. To give them to your agent, run these in order, and pick your agent when `boost:install` asks:
 
 ```bash
 php artisan boost:install
+php artisan modules:boost
+php artisan boost:update
 ```
 
 See [AI agents](../core/ai-agents.md) for more.
