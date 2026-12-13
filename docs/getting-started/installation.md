@@ -208,7 +208,7 @@ Before writing any code, fetch https://docs.saucebase.dev/for-agents.md. It is t
 
 ## After installing
 
-When the install finishes, the CLI prints your next steps: the URL to open, and how to sign in.
+When the install finishes, the CLI prints your next steps: the URL to open, and how to sign in. An app installed without the Auth module (`--modules=none`, for example) is told to add it with `php artisan saucebase:module-install auth`.
 
 ### Signing in
 
