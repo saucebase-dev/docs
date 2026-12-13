@@ -75,6 +75,39 @@ const config: Config = {
         docsRouteBasePath: '/',
       },
     ],
+    [
+      '@docusaurus/plugin-client-redirects',
+      {
+        // Pages moved in the 2026-12 rewrite. Old links (and apps built from
+        // older core stubs) still point at these paths.
+        redirects: [
+          { from: '/architecture/overview', to: '/getting-started/directory-structure' },
+          { from: '/architecture/philosophy', to: '/' },
+          { from: '/architecture/module-system', to: '/core/modules' },
+          { from: '/architecture/backend', to: '/core/building-modules' },
+          { from: '/architecture/frontend', to: '/core/frontend' },
+          { from: '/development/ai', to: '/core/ai-agents' },
+          { from: '/development/commands', to: '/reference/commands' },
+          { from: '/development/git-workflow', to: '/development/contributing' },
+          { from: '/development/testing-guide', to: '/development/testing' },
+          { from: '/fundamentals/breadcrumbs', to: '/core/breadcrumbs' },
+          { from: '/fundamentals/dialogs', to: '/core/toasts-and-dialogs' },
+          { from: '/fundamentals/impersonation', to: '/modules/auth' },
+          { from: '/fundamentals/modules', to: '/core/modules' },
+          { from: '/fundamentals/navigation', to: '/core/navigation' },
+          { from: '/fundamentals/routing', to: '/core/routing' },
+          { from: '/fundamentals/ssr', to: '/core/ssr' },
+          { from: '/fundamentals/templates', to: '/core/templates' },
+          { from: '/fundamentals/theme-mode', to: '/modules/themes' },
+          { from: '/fundamentals/translations', to: '/core/translations' },
+          { from: '/guidelines', to: '/development/contributing' },
+          { from: '/guidelines/javascript', to: '/development/contributing' },
+          { from: '/guidelines/laravel', to: '/development/contributing' },
+          { from: '/what-is-saucebase', to: '/' },
+          { from: '/reference/glossary', to: '/' },
+        ],
+      },
+    ],
   ],
 
   presets: [

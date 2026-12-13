@@ -208,7 +208,7 @@ Before writing any code, fetch https://docs.saucebase.dev/for-agents.md. It is t
 
 ## After installing
 
-When the install finishes, the CLI prints your next steps: the URL to open, and how to sign in.
+When the install finishes, the CLI prints your next steps: the URL to open, and how to sign in. An app installed without the Auth module (`--modules=none`, for example) is told to add it with `php artisan saucebase:module-install auth`.
 
 ### Signing in
 
@@ -240,10 +240,12 @@ On the native driver, `composer dev` already runs Vite. On Docker, run `npm run 
 
 ### Connecting your AI agent
 
-Core and every module ship Laravel Boost guidelines and skills. To give them to your agent, run this and pick your agent:
+Core and every module ship Laravel Boost guidelines and skills. To give them to your agent, run these in order, and pick your agent when `boost:install` asks:
 
 ```bash
 php artisan boost:install
+php artisan modules:boost
+php artisan boost:update
 ```
 
 See [AI agents](../core/ai-agents.md) for more.
