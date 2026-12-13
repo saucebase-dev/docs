@@ -149,17 +149,17 @@ The module installer (`saucebase/module-installer`, a Composer plugin) does not 
 | You changed it | Your copy, the old version, and the new version are merged, as `git merge` does. |
 | You added it | It stays. |
 | You deleted it | It comes back with the new version. Delete it again after the update. |
-| The new version deletes it | It is deleted, also when you changed it. Your copy is in the backup. |
+| The new version deletes it | It is deleted, also when you changed it. Your copy is in the backup, if backups are on. |
 
-Files whose names start with a dot, such as `.gitignore`, are not merged: the new version replaces yours, and one you added is dropped. Copy your changes back from the backup.
+Files whose names start with a dot, such as `.gitignore`, and every file inside a folder whose name starts with a dot, such as `.config/settings.json`, are not merged: the new version replaces yours, and one you added is dropped. Copy your changes back from the backup.
 
-When you and the new version changed the same lines, the file gets conflict markers and shows as a conflict in `git status`. Resolve it as you would a Git merge conflict.
+When you and the new version changed the same lines, the file gets conflict markers. Inside a Git repository it also shows as a conflict in `git status`; outside one, look for the markers yourself. Resolve it as you would a Git merge conflict.
 
-Before each update, the installer backs up the module folder to `storage/app/module-backups/<name>/<date>-<version>.tar.gz`. It keeps the last three backups per module. To restore one, delete the module folder first, so no file of the new version stays behind:
+Before each update, the installer backs up the module folder to `storage/app/module-backups/<name>/<date>-<version>.tar.gz`. It keeps the last three backups per module. To restore one, extract it first, then swap the folders, so no file of the new version stays behind and a wrong archive path leaves the module in place:
 
 ```bash
-rm -rf modules/blog
-tar -xzf storage/app/module-backups/blog/<archive>.tar.gz -C modules
+tmp=$(mktemp -d) && tar -xzf storage/app/module-backups/blog/<archive>.tar.gz -C "$tmp" \
+  && rm -rf modules/blog && mv "$tmp/blog" modules/blog
 ```
 
 ### Installer settings
@@ -170,7 +170,7 @@ Set these in the `extra` section of your app's `composer.json`. You rarely need 
 | --- | --- | --- |
 | `module-update-strategy` | `merge` | `merge` keeps your changes. `overwrite` replaces the folder with the new version, and your changes are lost. |
 | `module-backups` | `3` | Backups kept per module. `0` turns backups off. |
-| `module-delete-on-remove` | `true` while backups are on | Whether `composer remove` deletes the module folder. |
+| `module-delete-on-remove` | `true` while backups are on | Whether `composer remove` deletes the module folder. A folder another installed package uses is kept. With backups off, `true` deletes it without an archive. |
 
 ## Deploying a module
 
