@@ -14,7 +14,7 @@ The Themes module gives you a visual editor for your app's look: colors, fonts, 
 What you get:
 
 - **A theme editor**: a side panel on every page, with a live preview
-- **Built-in themes** to use as they are or to start from
+- **Seven built-in themes** to use as they are or to start from
 - **Light and dark mode** in every theme
 - **Color picker** with the Tailwind palette, and an eyedropper in browsers that support it
 - **Google Fonts**, loaded on demand while you edit
@@ -68,6 +68,40 @@ The Themes module is a local design tool. Keep `THEMES_WRITABLE` off on any serv
 
 ## Usage
 
+### Built-in themes
+
+The module ships seven themes. Each one has a light and a dark mode; the screenshots follow the mode you read these docs in.
+
+#### Default (`default`)
+
+The Saucebase theme, and the one your app starts with.
+
+<Screenshot src="modules/themes/default" alt="The home page in the Default theme" />
+
+#### Lollipop (`lollipop`)
+
+<Screenshot src="modules/themes/lollipop" alt="The home page in the Lollipop theme" />
+
+#### Sushi (`sushi`)
+
+<Screenshot src="modules/themes/sushi" alt="The home page in the Sushi theme" />
+
+#### Mango (`mango`)
+
+<Screenshot src="modules/themes/mango" alt="The home page in the Mango theme" />
+
+#### Tomato (`tomato`)
+
+<Screenshot src="modules/themes/tomato" alt="The home page in the Tomato theme" />
+
+#### Beetroot (`beetroot`)
+
+<Screenshot src="modules/themes/beetroot" alt="The home page in the Beetroot theme" />
+
+#### Coffee (`coffee`)
+
+<Screenshot src="modules/themes/coffee" alt="The home page in the Coffee theme" />
+
 ### Designing a theme
 
 Open any page of your app and click the palette button on the right edge of the screen. The **Theme customizer** panel opens.
@@ -104,7 +138,7 @@ npm run build
 
 The argument is the theme's file name without `.json`, which is also its `name`. The command looks in `storage/app/themes/` first, then in `modules/themes/resources/themes/`. Unlike the panel, it only writes `theme.css`, not `default.json`, so the editor's **Default** entry keeps the old theme until you use **Set as default**.
 
-The built-in themes are `default`, `beetroot`, `bento-box`, `blue-lotus`, `blueberry`, `coffee`, `hotdog`, `kiwi`, `lollipop`, `mango`, `pizza`, `sushi`, `tangerine`, and `tomato`.
+The built-in theme names are in [Built-in themes](#built-in-themes).
 
 :::warning Fonts in production
 The editor loads Google Fonts while you edit, but `theme.css` only names the font. Your app ships three fonts in `resources/css/app.css`: Outfit, Source Serif 4, and JetBrains Mono. If your default theme uses another font, add it the same way: install its `@fontsource-variable` package and add an `@font-face` rule like the ones in `app.css`. Otherwise, users see a fallback font.
