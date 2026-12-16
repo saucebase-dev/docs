@@ -129,6 +129,10 @@ The module name becomes its folder in kebab case: `AiChat` is `modules/ai-chat`.
 A module's own repository keeps each framework in its own folder: `resources/js/vue/pages` and `resources/js/react/pages`. When you install the module, the files for your framework are copied up one level, so in your app they sit in `resources/js/pages`. See [Building modules](./building-modules.md).
 :::
 
+### The welcome page
+
+`pages/Index` is a starting point, meant to be replaced. It lists Saucebase's modules from the public catalog, `https://catalog.saucebase.dev/v1.json`, which the visitor's browser fetches after the page loads. Replace `Index` with your own page and that request goes with it.
+
 ## Layouts
 
 Wrap a page in one of the starter layouts:

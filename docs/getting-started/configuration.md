@@ -19,7 +19,6 @@ The installer writes a working `.env` for you. This page covers the values you a
 | --- | --- |
 | `APP_NAME` | The app's name. The installer sets it from `--app-name`, or from the folder name. It is also the first site name in the admin panel (see [Site settings](#site-settings)). |
 | `APP_URL` | The address of your app, used in links and emails. The installer sets it for your driver. Change it when you deploy. |
-| `VITE_SAUCEBASE_CATALOG_URL` | Where the welcome page reads the list of Saucebase modules from. Leave it out of `.env` for Saucebase's public catalog, `https://catalog.saucebase.dev/v1.json`: set but empty, the page finds no modules. The visitor's browser fetches it, so the page never waits on it. It is read when the frontend is built: run `npm run build` after a change. |
 | `DEMO_PASSWORD` | The password of every demo account. When demo content is seeded and it is empty, a random password is made and saved here. |
 
 :::danger
