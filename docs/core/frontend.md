@@ -129,6 +129,10 @@ The module name becomes its folder in kebab case: `AiChat` is `modules/ai-chat`.
 A module's own repository keeps each framework in its own folder: `resources/js/vue/pages` and `resources/js/react/pages`. When you install the module, the files for your framework are copied up one level, so in your app they sit in `resources/js/pages`. See [Building modules](./building-modules.md).
 :::
 
+### The welcome page
+
+`pages/Index` is a starting point, meant to be replaced. It lists Saucebase's modules from the public catalog, `https://catalog.saucebase.dev/v1.json`, which the visitor's browser fetches after the page loads. Replace `Index` with your own page and that request goes with it.
+
 ## Layouts
 
 Wrap a page in one of the starter layouts:
@@ -213,6 +217,8 @@ Every user can choose **Light**, **Dark** or **Device** (follow the operating sy
 ```
 
 Most of the time you do not need `dark:` at all. The colors are CSS variables in `resources/css/theme.css`, with one set under `:root` and one under `.dark`. Classes like `bg-background`, `text-foreground` and `bg-primary` switch by themselves. To change the colors visually, use the [Themes module](../modules/themes.md).
+
+The theme also has colors for status and links, in both modes: `success`, `warning`, `info` and `destructive` (each with a `-foreground` for text on it), `link` for links in text, and `border-strong` for a border that must stand out more than `border`. Use them through their classes, such as `text-success`, `bg-warning/10`, `text-link` or `border-border-strong`, instead of fixed colors like `text-green-600`. Headings `h1` to `h3` use the heading font, `--font-heading`. Give other text the same font with the `font-heading` class.
 
 The choice is saved in the browser's local storage and in a cookie, both named `appearance`. When the choice is Dark, the server reads the cookie and renders `<html class="dark">` straight away. For Device, a small script in the page head checks the operating system before the page draws. Either way the page does not flash light before it turns dark.
 
