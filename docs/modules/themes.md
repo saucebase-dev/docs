@@ -74,6 +74,7 @@ Open any page of your app and click the palette button on the right edge of the 
 
 1. **Pick a theme** at the top to start from. The page changes right away.
 2. **Edit the fields** in each group: Brand, Surfaces, Semantic, Typography, Borders & Focus, Shape, Shadow, Sidebar, and Chart.
+   Semantic holds the status colors (success, warning, info, destructive) and the link color. Typography has a separate font for headings.
 3. **Switch between light and dark mode** to edit each one. Click the link icon on a field to keep the same value in both modes.
 4. **Save** your work. **Save** updates a theme you created. **Save as** creates a new theme with a name you choose.
 
@@ -107,7 +108,7 @@ The argument is the theme's file name without `.json`, which is also its `name`.
 The built-in themes are `default`, `beetroot`, `bento-box`, `blue-lotus`, `blueberry`, `coffee`, `hotdog`, `kiwi`, `lollipop`, `mango`, `pizza`, `sushi`, `tangerine`, and `tomato`.
 
 :::warning Fonts in production
-The editor loads Google Fonts while you edit, but `theme.css` only names the font. Your app ships three fonts in `resources/css/app.css`: Outfit, Source Serif 4, and JetBrains Mono. If your default theme uses another font, add it the same way: install its `@fontsource-variable` package and add an `@font-face` rule like the ones in `app.css`. Otherwise, users see a fallback font.
+The editor loads Google Fonts while you edit, but `theme.css` only names the font. Your app ships four fonts in `resources/css/app.css`: Inter, Outfit, Source Serif 4, and JetBrains Mono. If your default theme uses another font, add it the same way: install its `@fontsource-variable` package and add an `@font-face` rule like the ones in `app.css`. Otherwise, users see a fallback font.
 :::
 
 ### How a theme is stored
