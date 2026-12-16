@@ -99,13 +99,24 @@ Themes you save stay on your machine: Laravel's `storage/app/.gitignore` keeps `
 You can also set the default from the command line:
 
 ```bash
-php artisan saucebase:theme:apply coffee
+php artisan saucebase:theme:apply ocean
 npm run build
 ```
 
 The argument is the theme's file name without `.json`, which is also its `name`. The command looks in `storage/app/themes/` first, then in `modules/themes/resources/themes/`. Unlike the panel, it only writes `theme.css`, not `default.json`, so the editor's **Default** entry keeps the old theme until you use **Set as default**.
 
-The built-in themes are `default`, `beetroot`, `bento-box`, `blue-lotus`, `blueberry`, `coffee`, `hotdog`, `kiwi`, `lollipop`, `mango`, `pizza`, `sushi`, `tangerine`, and `tomato`.
+The built-in themes are `default` and six named by their look:
+
+| Theme      | Look                                            | Fonts                  |
+| ---------- | ----------------------------------------------- | ---------------------- |
+| `graphite` | Black and white, cool and high-contrast         | Geist, Geist Mono      |
+| `clay`     | Warm cream, terracotta accent, serif headings   | Inter, Source Serif 4  |
+| `ocean`    | Clear blue on cool greys, blue-black dark mode  | Mona Sans              |
+| `mint`     | Emerald green on charcoal, made for dark mode   | Inter, Source Code Pro |
+| `coral`    | Warm coral accent, rounded and friendly         | DM Sans                |
+| `paper`    | Warm off-white and ink, quiet and document-like | Inter, Lora            |
+
+A theme you saved under an older built-in name keeps working: it is your own theme in `storage/app/themes/`.
 
 :::warning Fonts in production
 The editor loads Google Fonts while you edit, but `theme.css` only names the font. Your app ships four fonts in `resources/css/app.css`: Inter, Outfit, Source Serif 4, and JetBrains Mono. If your default theme uses another font, add it the same way: install its `@fontsource-variable` package and add an `@font-face` rule like the ones in `app.css`. Otherwise, users see a fallback font.
