@@ -32,7 +32,7 @@ php artisan saucebase:module-install newsletter
 npm install && npm run build
 ```
 
-Then choose a provider in your `.env` (see [Configuration](#configuration)). See [Modules](../core/modules.md) for how installing works.
+Then choose a provider in your `.env` (see [Configuration](#configuration)). Until you do, the signup section is hidden and signups are refused. See [Modules](../core/modules.md) for how installing works.
 
 The module needs three things from your app:
 
@@ -54,7 +54,7 @@ NEWSLETTER_LIST_ID=your-list-id
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `NEWSLETTER_DRIVER` | `brevo` | The provider: `brevo`, `resend`, `mailchimp`, `mailerlite`, `mailcoach`, or `none` |
+| `NEWSLETTER_DRIVER` | none | The provider: `brevo`, `resend`, `mailchimp`, `mailerlite`, `mailcoach`, or `none`. Required: there is no default provider. |
 | `NEWSLETTER_API_KEY` | none | The provider's API key |
 | `NEWSLETTER_LIST_ID` | none | The provider's list that subscribers are added to |
 | `NEWSLETTER_ENDPOINT` | none | MailChimp and Mailcoach only. For Mailcoach, the API endpoint of your Mailcoach account. Optional for MailChimp. |
@@ -81,7 +81,7 @@ These are the only variables the module reads. It replaces the `newsletter` conf
 
 ### When signups fail
 
-A wrong driver, API key, or list ID does not show while people sign up. It shows when the address is sent to the provider: the visitor ends on the status page with "Something went wrong". This also happens when `NEWSLETTER_DRIVER` is not set and your key belongs to another provider, because the default is `brevo`.
+A wrong driver, API key, or list ID does not show while people sign up. It shows when the address is sent to the provider: the visitor ends on the status page with "Something went wrong". When `NEWSLETTER_DRIVER` is not set at all, the signup section is hidden, a signup sent anyway also ends on that page, and the log says that `NEWSLETTER_DRIVER` is not set.
 
 The provider's error message is written to your Laravel log. The Resend driver throws an exception when `NEWSLETTER_LIST_ID` is empty.
 
@@ -140,7 +140,7 @@ A link is marked as used in your app's cache. Use a cache store that keeps its d
 
 ### The signup section
 
-After you install the module, a "Subscribe to our newsletter" section shows above the footer on your public pages. Guests and signed-in users both see it, because an account is not a subscription. The module adds it through core's `site::content.after` slot, so you do not edit any layout.
+After you set `NEWSLETTER_DRIVER`, a "Subscribe to our newsletter" section shows above the footer on your public pages. Guests and signed-in users both see it, because an account is not a subscription. The module adds it through core's `site::content.after` slot, so you do not edit any layout.
 
 The section links to your privacy policy with `route('privacy')`.
 
@@ -220,7 +220,7 @@ The module is yours to change:
 | The fields sent to each provider | `attributes()` in `modules/newsletter/src/Http/Controllers/NewsletterController.php` |
 | Where the section shows | `setup()` in the module's `app` entry (`modules/newsletter/resources/js/app.ts`, or `app.tsx` in React) |
 
-To place the form yourself and hide the section, remove the `registerGlobalComponent('site::content.after', NewsletterSignup)` line from `setup()`. Run `npm run build` afterwards.
+To place the form yourself and hide the section, remove the `registerGlobalComponent('site::content.after', NewsletterSignupSlot)` line from `setup()`. Run `npm run build` afterwards.
 
 ## Admin panel
 
