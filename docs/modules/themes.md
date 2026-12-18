@@ -4,6 +4,8 @@ description: A visual theme editor for your app's colors, fonts, radius, and sha
 ---
 
 import { Screenshot } from '@site/src/components/Screenshot';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 
 # Themes
 
@@ -19,6 +21,7 @@ What you get:
 - **Color picker** with the Tailwind palette, and an eyedropper in browsers that support it
 - **Google Fonts**, loaded on demand while you edit
 - **Shadow and radius scales** computed from a few base values
+- **Raised buttons**: solid and outline buttons stand on an edge, set per theme
 - **Your own themes**, saved as JSON files
 - **Set as default**: bake a theme into `theme.css` from the editor or the command line
 - **Admin theme**: colors, font, and radius for the admin panel
@@ -122,13 +125,40 @@ A theme you saved under an older built-in name keeps working: it is your own the
 The editor loads Google Fonts while you edit, but `theme.css` only names the font. Your app ships four fonts in `resources/css/app.css`: Inter, Outfit, Source Serif 4, and JetBrains Mono. If your default theme uses another font, add it the same way: install its `@fontsource-variable` package and add an `@font-face` rule like the ones in `app.css`. Otherwise, users see a fallback font.
 :::
 
+### Raising buttons
+
+A theme can raise its buttons on an edge, so they look pressable. Set **Button edge** in the **Shape** group: the height of the edge in pixels. The default theme uses `3px`. At `0`, buttons stay flat.
+
+The edge shows under the solid buttons (default, secondary, destructive) and the outline button, in a darker shade of the button's own color. A click pushes the button down onto it. Ghost and link buttons stay flat.
+
+The editor stores the value as `button-edge` in the theme. In CSS it is the `--button-edge` variable, so you can turn the edge off for one button, or for everything inside an element:
+
+<Tabs groupId="stack">
+<TabItem value="vue" label="Vue">
+
+```vue
+<Button class="[--button-edge:0px]">Flat button</Button>
+```
+
+</TabItem>
+<TabItem value="react" label="React">
+
+```tsx
+<Button className="[--button-edge:0px]">Flat button</Button>
+```
+
+</TabItem>
+</Tabs>
+
+The edge needs no change to your button component: the module styles the `data-slot="button"` and `data-variant` attributes that the button already renders.
+
 ### How a theme is stored
 
 Each theme is a JSON file with three groups of CSS variables:
 
 | Group | Holds |
 | --- | --- |
-| `cssVars.theme` | Everything that is the same in both modes: fonts, spacing, radius, tracking, shadow size and offset, and their computed scales |
+| `cssVars.theme` | Everything that is the same in both modes: fonts, spacing, radius, tracking, button edge, shadow size and offset, and their computed scales |
 | `cssVars.light` | Colors, `shadow-color`, and `shadow-opacity` for light mode |
 | `cssVars.dark` | The same for dark mode, plus the dark shadow scale |
 
@@ -155,6 +185,7 @@ The module is yours to change. The panel is added through core's `app::page.befo
 | The editor panel | `ThemePanel` in `modules/themes/resources/js/components/` |
 | The editable fields, their groups, and limits | `themeFields()` in `modules/themes/resources/js/lib/fields.ts` |
 | How shadows, radius, and tracking scales are computed | `modules/themes/resources/js/lib/theme.ts` |
+| How the button edge is drawn | `modules/themes/resources/css/app.css` |
 | The fonts offered in the font picker | `modules/themes/resources/fonts/sans.json`, `serif.json`, `mono.json` |
 | The built-in themes | `modules/themes/resources/themes/*.json` |
 
