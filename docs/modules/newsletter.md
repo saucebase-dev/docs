@@ -121,7 +121,7 @@ A link works once. An expired or already used link opens the status page with a 
 
 If the provider fails, the status page shows "Something went wrong", and the same link can be tried again.
 
-With **Double opt-in** off, or for a verified user who subscribes their own email, steps 2 and 3 are skipped: the address goes to the provider and the visitor lands on the status page.
+With **Double opt-in** off, steps 2 and 3 are skipped. They are also skipped for a verified user who subscribes their own email, while **Skip confirmation for verified users** is on. In both cases the address goes to the provider and the visitor lands on the status page.
 
 The form remembers the last signup in the browser (`localStorage` key `newsletter`), so it still shows the thank-you after a reload. **Use a different email** brings the form back.
 
