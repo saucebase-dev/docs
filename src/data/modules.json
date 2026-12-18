@@ -293,6 +293,46 @@
       ]
     },
     {
+      "id": "newsletter",
+      "title": "Newsletter",
+      "color": "#14b8a6",
+      "logo": "lucide:mail",
+      "badge": "new",
+      "href": "/modules/newsletter",
+      "dependencies": [],
+      "description": "Collect newsletter signups with double opt-in and sync them to your list in Brevo, Resend and other providers.",
+      "features": [
+        {
+          "icon": "lucide:mail-check",
+          "name": "Double Opt-in",
+          "description": "A signed confirmation link that works once",
+          "details": "A signed confirmation link that works once"
+        },
+        {
+          "icon": "lucide:plug",
+          "name": "Five Providers",
+          "description": "Brevo, Resend, MailChimp, MailerLite, Mailcoach",
+          "details": "Brevo, Resend, MailChimp, MailerLite, Mailcoach"
+        },
+        {
+          "icon": "lucide:layout-panel-top",
+          "name": "Signup Section",
+          "description": "Above the footer, or place the form yourself",
+          "details": "Above the footer, or place the form yourself"
+        },
+        {
+          "icon": "lucide:toggle-right",
+          "name": "Admin Settings",
+          "description": "Turn double opt-in on and off in the admin",
+          "details": "Turn double opt-in on and off in the admin"
+        }
+      ],
+      "frameworks": [
+        "vue",
+        "react"
+      ]
+    },
+    {
       "id": "roadmap",
       "title": "Roadmap",
       "description": "Public roadmap board with feature requests, upvotes, comments, team replies and duplicate merging.",
