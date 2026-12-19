@@ -293,6 +293,46 @@
       ]
     },
     {
+      "id": "get-started",
+      "title": "Get Started",
+      "color": "#0d9488",
+      "logo": "lucide:rocket",
+      "badge": "new",
+      "href": "/modules/get-started",
+      "dependencies": [],
+      "description": "A setup guide for a new app: first steps that tick themselves, shown on your machine only.",
+      "features": [
+        {
+          "icon": "lucide:list-checks",
+          "name": "First Steps",
+          "description": "A sheet of steps beside the page",
+          "details": "A sheet of steps beside the page"
+        },
+        {
+          "icon": "lucide:circle-check",
+          "name": "Ticks Itself",
+          "description": "Each step is read from the app's state",
+          "details": "Each step is read from the app's state"
+        },
+        {
+          "icon": "lucide:package",
+          "name": "Module Steps",
+          "description": "Steps for Auth, Billing and AI Chat",
+          "details": "Steps for Auth, Billing and AI Chat"
+        },
+        {
+          "icon": "lucide:eye-off",
+          "name": "Local Only",
+          "description": "Shows where APP_ENV is local",
+          "details": "Shows where APP_ENV is local"
+        }
+      ],
+      "frameworks": [
+        "vue",
+        "react"
+      ]
+    },
+    {
       "id": "newsletter",
       "title": "Newsletter",
       "color": "#14b8a6",

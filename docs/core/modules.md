@@ -185,42 +185,57 @@ npm ci && npm run build
 
 ## Removing a module
 
-There is no single remove command. Remove a module in this order. The examples remove Billing, which patches your `User` model.
+```bash
+php artisan saucebase:module-remove billing
+npm install && npm run build
+```
 
-1. Remove the code in your app that uses the module.
-2. Remove first any module that requires this one. Composer can't remove a module another installed module still requires.
-3. Undo its patches, so your files no longer refer to the module's classes. Run this for each file in `modules/<name>/patches/`:
+The command takes one module name. Before you run it, remove the code in your app that uses the module.
 
-    ```bash
-    git apply --reverse modules/billing/patches/user.patch
-    ```
+`saucebase:module-remove` runs these steps:
 
-    If you changed those lines since, remove the patch's lines by hand. Skip this step and your app fails to boot once the module is gone.
+| Step | What happens |
+| --- | --- |
+| 1. Check | Stops, with nothing changed, if the module is not installed, if another installed module requires it, if removing it would also remove a module only it requires, if `modules/<name>` is your own git checkout, or if one of its patches can no longer be reversed. |
+| 2. Undo patches | Reverses each file in `modules/<name>/patches/` with `git apply --reverse`, last applied first, so your files no longer refer to the module's classes. |
+| 3. Remove | Runs `composer remove` for the module. A folder Composer leaves in `modules/` is moved to `storage/app/module-backups/`. |
+| 4. Tasks | Takes the module's tasks out of your app's `Taskfile.yml`. |
 
-4. Optional: drop the module's tables. This rolls back every migration in the module's `database/migrations` folder. Lines that say "Migration not found" are other migrations, which it leaves alone. The module's settings and permissions stay in the database.
+The module's frontend is built with the rest of your app, so run `npm install` and `npm run build` (or restart `npm run dev`) after every removal.
 
-    ```bash
-    php artisan migrate:reset --path=modules/billing/database/migrations
-    ```
+### A patch that no longer reverses
 
-5. Remove the package. The installer backs up the folder, then deletes it.
+A patch stops reversing when the lines it added have changed since. A code formatter that sorted the imports is enough. The command then stops and names the patch, with nothing changed. Undo that patch's changes by hand, then run the command again with `--force`:
 
-    ```bash
-    composer remove saucebase/billing
-    ```
+```bash
+php artisan saucebase:module-remove billing --force
+```
 
-6. Rebuild the frontend and drop the module's tasks from `Taskfile.yml`:
+Your app fails to boot while a file still refers to the removed module.
 
-    ```bash
-    npm install && npm run build
-    php artisan saucebase:taskfile-sync
-    ```
+### When Composer fails
+
+If Composer cannot remove the module, the command puts `composer.json`, `composer.lock` and the module's patches back as they were, and the module stays.
+
+### The module's data
+
+The command keeps the module's tables, settings and permissions in the database. To drop the tables too, roll back the module's migrations **before** you remove it, while its `database/migrations` folder is still there:
+
+```bash
+php artisan migrate:reset --path=modules/billing/database/migrations
+```
+
+Lines that say "Migration not found" are other migrations, which it leaves alone. The module's settings and permissions stay in the database.
 
 :::danger
-Step 4 deletes the module's data. Back up your database first.
+`migrate:reset` deletes the module's data. Back up your database first.
 :::
 
-If you turned backups off, `composer remove` keeps the folder, unless you set `module-delete-on-remove` to `true`. Delete a kept folder yourself: Artisan commands stop with an error while a folder in `modules/` is not installed with Composer.
+### When Composer keeps the folder
+
+Composer keeps the module folder when you turned backups off without setting `module-delete-on-remove` to `true` (see [Installer settings](#installer-settings)). The command then moves the folder to `storage/app/module-backups/<name>-<date>-<time>`, so your changes are not lost.
+
+A folder that is your own Git checkout, or a symlink, is not moved. The command warns you: your app does not boot until you delete the folder, or require the module again.
 
 ## Where module code lives
 

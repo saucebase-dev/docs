@@ -19,6 +19,7 @@ Run `php artisan <command> --help` for every option of a command.
 | --- | --- |
 | `saucebase:module-install [modules...]` | Installs modules and sets them up: Composer, patches, migrations, seeders. Without a name, pick from a list. See [Modules](../core/modules.md#installing-a-module). |
 | `saucebase:module-setup <modules...>` | Sets up modules that are already in `modules/`: patches, migrations, seeders, the module's own install steps. Safe to run again. Hidden from `php artisan list`. |
+| `saucebase:module-remove <module>` | Removes a module: reverses its patches, runs `composer remove`, and takes it out of `Taskfile.yml`. Its tables and settings stay in the database. See [Removing a module](../core/modules.md#removing-a-module). |
 | `saucebase:recipe [module] [recipe]` | Creates a new module (recipe `basic`) or template (recipe `template`). See [Building modules](../core/building-modules.md). |
 | `modules:seed` | Runs every module's `DatabaseSeeder`, and a state's seeders with `--state`. See [Seeding sample data](../core/modules.md#seeding-sample-data). |
 | `modules:demo-accounts` | Lists the demo accounts a state creates. They sign in with `DEMO_PASSWORD` from `.env`. |

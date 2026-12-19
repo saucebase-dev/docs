@@ -46,6 +46,7 @@ php artisan boost:update
 - Check `modules/` before building a feature: it may already exist in an installed module.
 - Module code in `modules/<name>/` is the app's own code. Edit it there.
 - Add a module with `php artisan saucebase:module-install <name>`, then `npm install && npm run build`. Never copy module files by hand.
+- Remove a module with `php artisan saucebase:module-remove <name>`, then `npm install && npm run build`. Never delete its folder by hand.
 - Create a module with `php artisan saucebase:recipe <Name>`.
 - Check permissions, never role names (`can('manage blog')`, not `hasRole('admin')`).
 - Send signed-in users to `route('home')` or `Home::url(...)`, never `route('dashboard')`.
@@ -76,6 +77,7 @@ Frontend import aliases:
 
 ```bash
 php artisan saucebase:module-install <name>   # add a module and set it up
+php artisan saucebase:module-remove <name>    # remove a module (its tables and settings stay)
 php artisan modules:list                      # installed modules
 php artisan modules:seed --state=showcase     # demo content of the installed modules
 php artisan modules:demo-accounts             # demo accounts and what they show
