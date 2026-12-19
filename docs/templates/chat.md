@@ -77,7 +77,7 @@ The template also names the app **AI Chat** while it still has the default name 
 The template replaces these app files with its own:
 
 - `routes/web.php`: the home page, and `/dashboard` sending users to the chat
-- `routes/navigation.php`: no **Welcome** or **Documentation** item
+- `routes/navigation.php`: no **Dashboard** item
 - The landing page: `resources/js/pages/Index` and `resources/js/components/landing/`
 - The header and footer (`resources/js/components/Header` and `Footer`), and the `useStartChatting` helper they use
 - `resources/views/app.blade.php`

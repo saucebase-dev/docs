@@ -183,6 +183,75 @@ export default function Stats({ votes }: { votes: number }) {
 </TabItem>
 </Tabs>
 
+## Slots
+
+A slot is a named place in a layout where a module adds a component, so nobody edits the layout. For example, the Announcements module adds its banner above every page. Register a component for a slot in `setup()` of the `app` entry, of your app or of a module:
+
+<Tabs groupId="stack">
+<TabItem value="vue" label="Vue">
+
+```ts title="modules/changelog/resources/js/app.ts"
+import { registerGlobalComponent } from '@saucebase/vue/lib/globalComponents';
+import WhatsNew from './components/WhatsNew.vue';
+
+export function setup() {
+    registerGlobalComponent('dashboard::content.before', WhatsNew, { order: 20 });
+}
+```
+
+</TabItem>
+<TabItem value="react" label="React">
+
+```tsx title="modules/changelog/resources/js/app.tsx"
+import { registerGlobalComponent } from '@saucebase/react/lib/globalComponents';
+import { WhatsNew } from './components/WhatsNew';
+
+export function setup() {
+    registerGlobalComponent('dashboard::content.before', WhatsNew, { order: 20 });
+}
+```
+
+</TabItem>
+</Tabs>
+
+Components in the same slot are sorted by `order`, lowest first. The default is `100`.
+
+| Slot | Where it is |
+| --- | --- |
+| `app::page.before`, `app::page.after` | Every page, outside the layouts |
+| `app::corner.top-left`, `app::corner.top-right`, `app::corner.bottom-left`, `app::corner.bottom-right` | The four corners of the window, on every page (see below) |
+| `site::header.before`, `site::header.after` | Around the header of `SiteLayout` |
+| `site::content.before`, `site::content.after` | Around the page content of `SiteLayout` |
+| `site::footer.before`, `site::footer.after` | Around the footer of `SiteLayout` |
+| `home::content.before`, `home::content.after` | The start and end of the home page (`pages/Index`) |
+| `dashboard::header.before`, `dashboard::header.after` | Around the header of `AppLayout` |
+| `dashboard::content.before`, `dashboard::content.after` | Around the page content of `AppLayout` |
+| `dashboard::sidebar.start`, `dashboard::sidebar.content`, `dashboard::sidebar.end` | Inside the sidebar of `AppLayout` |
+| `dashboard::sidebar.brand` | Replaces the brand above the sidebar navigation |
+| `dashboard::user-menu.subtitle` | Replaces the email in the user menu |
+
+### The corners of the window
+
+Use an `app::corner.*` slot for something that floats over the page, such as a help bubble or an alert. The Auth module's impersonation badge and the [Get Started](../modules/get-started.md) bubble both sit in `app::corner.bottom-right`.
+
+A component in a corner slot must not position itself: leave out `fixed`, `absolute` and the like. The slot places it, and stacks the components out from the corner, the lowest `order` nearest the corner. Two modules then never overlap, and neither needs to know about the other.
+
+```ts title="modules/changelog/resources/js/app.ts"
+registerGlobalComponent('app::corner.bottom-right', WhatsNewBubble, { order: 300 });
+```
+
+The app's entry file turns the corners on with `registerCorners()`. An app installed before core 3.7 does not have that line, so add it to `resources/js/app.ts` (`app.tsx` on React):
+
+```ts
+import { registerCorners } from '@saucebase/vue/lib/corners';
+
+registerCorners();
+```
+
+On React, import it from `@saucebase/react/lib/corners`. Without it, a module that registers in a corner slot shows nothing there.
+
+Only `app::corner.bottom-right` is used today. The other three are empty, ready for your own components.
+
 ## Components
 
 `resources/js/components/ui` holds the [shadcn](https://ui.shadcn.com) components: shadcn-vue for Vue, shadcn/ui for React. `components.json` at the root of the app is set up for your framework, so you add a component with the shadcn CLI:

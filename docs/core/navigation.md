@@ -22,7 +22,7 @@ Core loads `routes/navigation.php` from your app and from every installed module
 use Saucebase\Core\Facades\Navigation;
 use Saucebase\Core\Navigation\Section;
 
-Navigation::add('Welcome', fn () => route('dashboard'), function (Section $section) {
+Navigation::add('Dashboard', fn () => route('dashboard'), function (Section $section) {
     $section->attributes([
         'group' => 'main',
         'slug' => 'dashboard',

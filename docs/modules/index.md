@@ -26,6 +26,7 @@ npm install && npm run build
 | [Billing](./billing.md) | Stripe checkout, subscriptions, trials, invoices, and plan limits |
 | [Blog](./blog.md) | Posts, categories, tags, scheduling, RSS, and SEO |
 | [Coming Soon](./coming-soon.md) | A Coming Soon page for visitors until you launch, while admins see the real site |
+| [Get Started](./get-started.md) | A setup guide for a new app, with first steps that tick themselves, shown on your machine only |
 | [Newsletter](./newsletter.md) | Newsletter signups with double opt-in, synced to your list in Brevo, Resend, and other providers |
 | [Roadmap](./roadmap.md) | A public roadmap with feature requests, upvotes, comments, and team replies |
 | [Themes](./themes.md) | A visual theme editor with live preview that saves your theme as CSS, plus an admin panel theme |
