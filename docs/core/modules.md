@@ -198,7 +198,7 @@ The command takes one module name. Before you run it, remove the code in your ap
 | --- | --- |
 | 1. Check | Stops, with nothing changed, if the module is not installed, if another installed module requires it, if removing it would also remove a module only it requires, if `modules/<name>` is your own git checkout, or if one of its patches can no longer be reversed. |
 | 2. Undo patches | Reverses each file in `modules/<name>/patches/` with `git apply --reverse`, last applied first, so your files no longer refer to the module's classes. |
-| 3. Remove | Runs `composer remove` for the module. A folder Composer leaves in `modules/` is moved to `storage/app/module-backups/`. |
+| 3. Remove | Runs `composer remove` for the module. A folder Composer leaves in `modules/` is moved to `storage/app/module-backups/`, and the module's assets in `public/modules/<name>` are removed. |
 | 4. Tasks | Takes the module's tasks out of your app's `Taskfile.yml`. |
 
 The module's frontend is built with the rest of your app, so run `npm install` and `npm run build` (or restart `npm run dev`) after every removal.
