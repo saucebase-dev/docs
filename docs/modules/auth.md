@@ -264,10 +264,11 @@ Listen to Laravel's `Registered` and `Login` events, or to `Modules\Auth\Events\
 
 The **Users** page lists, creates, views and edits users, with their role and last login. It needs the `access admin panel` permission (to open the panel) and `manage users`; impersonation also needs `impersonate users`. The install creates the last two and gives them to nobody, and the `admin` role passes every check. See [Authorization](../core/authorization.md) to grant them to a role.
 
+Staff who are not admins manage customers only. An account that can open the admin panel, through a role or a permission of its own, is staff: only an admin can edit, delete or impersonate it. Staff can still edit their own account.
+
 These rules keep at least one admin:
 
 - Only admins see the role field, and an admin cannot change their own roles.
-- Staff who are not admins cannot edit, delete or impersonate an admin.
 - Nobody can delete their own account from the admin panel.
 
 ### Impersonation
