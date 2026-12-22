@@ -278,7 +278,9 @@ A promotion shows a discount on the pricing page, such as "$149 for the first 50
 
 The price card strikes the regular price through and shows the promotional one, how long it lasts on a subscription, how many are left and until when. A price shows one promotion at a time. Each completed checkout counts one use, and `billing:sync-catalog` sets the count back to Stripe's. When the limit is reached or the date passes, the card shows the regular price again. If Stripe has already ended the code, checkout opens at the regular price and says so.
 
-A promotion added in code or a seeder is created in Stripe by `billing:push-catalog`. If the code name is already taken in Stripe with other terms, the push warns you to rename yours.
+A promotion added in code or a seeder is created in Stripe by `billing:push-catalog`, once all its products are in Stripe. If you push one product and the promotion has others, it waits, and the push names the products still missing.
+
+If the code name is already taken in Stripe with other terms, or for other products, the push warns you to rename yours.
 
 ### Emails and events
 
