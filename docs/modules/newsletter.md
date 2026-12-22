@@ -83,7 +83,7 @@ These are the only variables the module reads. It replaces the `newsletter` conf
 
 A wrong driver, API key, or list ID does not show while people sign up. It shows when the address is sent to the provider: the visitor ends on the status page with "Something went wrong". When `NEWSLETTER_DRIVER` is not set at all, the signup section is hidden, a signup sent anyway also ends on that page, and the log says that `NEWSLETTER_DRIVER` is not set.
 
-The provider's error message is written to your Laravel log. The Resend driver throws an exception when `NEWSLETTER_LIST_ID` is empty.
+The provider's error message is written to your Laravel log.
 
 A driver name that does not exist fails earlier: the app throws `Unknown NEWSLETTER_DRIVER` as soon as it loads its config.
 
@@ -122,6 +122,8 @@ A link works once. An expired or already used link opens the status page with a 
 If the provider fails, the status page shows "Something went wrong", and the same link can be tried again.
 
 With **Double opt-in** off, steps 2 and 3 are skipped. They are also skipped for a verified user who subscribes their own email, while **Skip confirmation for verified users** is on. In both cases the address goes to the provider and the visitor lands on the status page.
+
+With Resend, a contact can opt out of all your emails. Signing up again opts them back in only when they prove the address is theirs, by the confirmation link or as a verified user. With **Double opt-in** off, their opt-out stays.
 
 The form remembers the last signup in the browser (`localStorage` key `newsletter`), so it still shows the thank-you after a reload. **Use a different email** brings the form back.
 
