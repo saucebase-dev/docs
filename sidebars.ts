@@ -48,6 +48,7 @@ const sidebars: SidebarsConfig = {
       doc('modules/blog', 'Blog', 'newspaper'),
       doc('modules/roadmap', 'Roadmap', 'map'),
       doc('modules/coming-soon', 'Coming Soon', 'hourglass'),
+      doc('modules/cookie-consent', 'Cookie Consent', 'cookie'),
       doc('modules/get-started', 'Get Started', 'list-checks'),
       doc('modules/newsletter', 'Newsletter', 'mail'),
       doc('modules/themes', 'Themes', 'palette'),

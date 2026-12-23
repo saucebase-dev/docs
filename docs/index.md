@@ -40,6 +40,7 @@ You choose when to update. When you update a module, Composer merges the new ver
 | [Announcements](./modules/announcements.md) | Site-wide banners, scheduled and targeted at visitors or signed-in users |
 | [Roadmap](./modules/roadmap.md) | A public roadmap with feature requests, upvotes and comments |
 | [Coming Soon](./modules/coming-soon.md) | A coming soon page that keeps visitors out while you build |
+| [Cookie Consent](./modules/cookie-consent.md) | A cookie banner with categories, and one consent check for your scripts |
 | [Get Started](./modules/get-started.md) | A setup guide for a new app, with first steps that tick themselves |
 | [Newsletter](./modules/newsletter.md) | Newsletter signups with double opt-in, synced to your email provider's list |
 | [Themes](./modules/themes.md) | A visual theme editor for colors, fonts, radius and shadows, with live preview |
