@@ -15,7 +15,7 @@ What you get:
 - **A simple notice** with one button, for an app with only necessary cookies
 - **Blocked scripts**: a script you mark runs only after its category is accepted
 - **Categories** you set in config: necessary, analytics and marketing to start with
-- **An admin page** for the categories in use, the banner's position and how long an answer lasts
+- **An admin page** to turn it on or off, and for the categories in use, the banner's position and how long an answer lasts
 - **A "Cookie settings" link** in the public footer, so visitors can change their mind
 - **One check** on the server and in the browser for any script that needs permission
 - **Google Consent Mode**, for Google Analytics, Tag Manager and Ads
@@ -48,6 +48,7 @@ Open **Settings > Cookie consent**. You need the `manage settings` permission, w
 
 | Setting | Default | What it does |
 | --- | --- | --- |
+| Show the cookie banner | On | Turns the whole feature on or off. See [Turning it off](#turning-it-off) |
 | Ask visitors about | analytics, marketing | The optional categories in use. A category you leave out is off for everyone |
 | Banner position | Bottom left | A corner, or a bar along the bottom |
 | Always dark | Off | A dark banner on a light page, so it stands out. On a dark page it is dark either way |
@@ -60,6 +61,14 @@ Try the position on your signed-in pages too. Bottom-right covers AI Chat's Send
 When your cookie policy changes, click **Ask everyone again**. Every visitor sees the banner again, and nothing optional is allowed until they answer.
 
 In code, read the same values from `Modules\CookieConsent\Settings\CookieConsentSettings`.
+
+### Turning it off
+
+While **Show the cookie banner** is off:
+
+- Nobody is asked, and the footer link is hidden.
+- Only necessary cookies are allowed, so marked scripts stay blocked. This includes visitors who agreed before, because they can't change their mind while the link is hidden.
+- Answers already given are kept, and count again when you turn it back on.
 
 ### In config
 
