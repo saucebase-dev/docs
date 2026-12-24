@@ -100,7 +100,7 @@ Services such as the Meta Pixel or Hotjar give you a script to paste in your pag
 The browser doesn't download or run a script marked this way. It runs once the visitor accepts the category, and on every page load after that.
 
 - Marked scripts run in page order. One with a `src` finishes loading before the next one runs, unless it is `async`.
-- If the script already has a `type`, replace it.
+- If the script already has a `type`, replace it. A script with `type="module"` can't be marked, because it would run as a classic script: start it [from your code](#in-your-own-code) instead.
 - For a script that serves more than one category, separate them with a space: `data-cookie-category="analytics marketing"`. Any of them allows it.
 - A category that doesn't exist, or is turned off in the admin panel, never runs.
 - Remove any `<noscript>` image that came with the script. It can't be blocked, so it would track visitors without JavaScript.
@@ -124,13 +124,13 @@ It reads the current request's cookie, so check before you dispatch a job: a que
 Every Inertia page carries the `cookieConsent` prop, and it updates when the visitor changes their answer. Use it for what a page shows:
 
 ```ts
-page.props.cookieConsent?.granted.analytics; // true or false
+page.props.cookieConsent?.granted.analytics === true;
 ```
 
 | Field | Description |
 | --- | --- |
 | `answered` | Whether the visitor answered the current version, even with "Reject all" |
-| `granted` | Every category and whether it is allowed |
+| `granted` | Every category in use and whether it is allowed. A category that is turned off isn't in it |
 | `categories` | The categories as the settings show them |
 
 ### In your own code
@@ -152,11 +152,11 @@ export function afterMount() {
 
 Use this, not the prop, to start and stop a tracker. After the Back button, a page can carry an old answer for a moment before the module corrects it.
 
-In a module that should also build without this one, load the file with a glob, which is empty when the module isn't installed:
+In a module that should also build without this one, load the file with a glob, which is empty when the module isn't installed. Write the type yourself, because importing it would fail without the module:
 
 ```ts
 const [consent] = Object.values(
-    import.meta.glob<typeof import('@modules/cookie-consent/resources/js/lib/consent')>(
+    import.meta.glob<{ hasConsent(category: string): boolean }>(
         '/modules/cookie-consent/resources/js/lib/consent.ts',
         { eager: true },
     ),
