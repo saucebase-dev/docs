@@ -28,7 +28,7 @@ The Auth module signs people in and manages who they are. Most other modules nee
 ## Installation
 
 ```bash
-php artisan saucebase:module-install auth
+saucebase add auth   # or: php artisan saucebase:module-install auth
 npm install && npm run build
 ```
 
@@ -67,7 +67,7 @@ class User extends Authenticatable implements PasskeyUser
 Four settings can be set during the install with `--set`. For example, an invite-only app:
 
 ```bash
-php artisan saucebase:module-install auth --set=auth.registration_enabled=false
+saucebase add auth --set=auth.registration_enabled=false
 ```
 
 The keys are `auth.registration_enabled`, `auth.modal_enabled`, `auth.magic_link_enabled` and `auth.passkeys_enabled`. You can change all of them later in the admin panel.

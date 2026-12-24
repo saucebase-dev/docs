@@ -26,7 +26,7 @@ What you get:
 ## Installation
 
 ```bash
-php artisan saucebase:module-install coming-soon
+saucebase add coming-soon   # or: php artisan saucebase:module-install coming-soon
 npm install && npm run build
 ```
 

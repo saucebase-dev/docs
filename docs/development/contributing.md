@@ -148,7 +148,7 @@ Clone the module into `modules/`, then follow its install steps from its page in
 
 ```bash
 git clone https://github.com/saucebase-dev/auth.git modules/auth
-php artisan saucebase:module-install auth
+saucebase add auth   # or: php artisan saucebase:module-install auth
 npm install && npm run build
 ```
 

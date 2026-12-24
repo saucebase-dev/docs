@@ -28,7 +28,7 @@ The module doesn't find trackers by itself. Mark every script that needs permiss
 ## Installation
 
 ```bash
-php artisan saucebase:module-install cookie-consent
+saucebase add cookie-consent   # or: php artisan saucebase:module-install cookie-consent
 npm install && npm run build
 ```
 

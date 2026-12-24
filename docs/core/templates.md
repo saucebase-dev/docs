@@ -107,7 +107,7 @@ It also adds `"template": "notes"` to the app's `saucebase.json`. An app builds 
 The template ships only the stack of the app you build it in. Built in a Vue app, it installs only into Vue apps. Choose that stack before you start.
 :::
 
-When you add a module later with `php artisan saucebase:module-install <module>`, also add it to `require` in `modules/notes/composer.json` by hand. Before you publish, replace every `*` in `require` with a version range, such as `^3.1`.
+When you add a module later with `saucebase add <module>`, also add it to `require` in `modules/notes/composer.json` by hand. Before you publish, replace every `*` in `require` with a version range, such as `^3.1`.
 
 ### 2. Build its features
 

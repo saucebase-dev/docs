@@ -83,7 +83,7 @@ See [Server-side rendering](../core/ssr.md).
 Core has no sign-in page. Until a module adds a `login` route, pages for signed-in users return 404 to guests. Install the [auth module](../modules/auth.md):
 
 ```bash
-php artisan saucebase:module-install auth
+saucebase add auth   # or: php artisan saucebase:module-install auth
 npm install && npm run build
 ```
 
