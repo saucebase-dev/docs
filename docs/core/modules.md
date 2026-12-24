@@ -174,6 +174,48 @@ tmp=$(mktemp -d) && tar -xzf storage/app/module-backups/blog/<archive>.tar.gz -C
   && rm -rf modules/blog && mv "$tmp/blog" modules/blog
 ```
 
+### Turning a module's updates off
+
+When you have changed a module so much that you no longer want new versions of it, turn its updates off:
+
+```bash
+saucebase disable-updates blog   # or: php artisan saucebase:module-disable-updates blog
+```
+
+This adds the module to `skip-updates` in `saucebase.json`. Commit the file, so the setting applies to your whole team:
+
+```json title="saucebase.json"
+{
+    "framework": "vue",
+    "skip-updates": ["blog"]
+}
+```
+
+From then on, `composer update` keeps the module at the version in your `composer.lock`. Its files stay as they are, also when you name the module: `composer update saucebase/blog`. Your other packages update as usual, including the ones the module requires, within the versions it allows. `composer install` works as before, on your computer and on a server.
+
+When there is a newer version, Composer tells you on each update:
+
+```text
+saucebase/blog stays at v3.5.2: its updates are off (skip-updates in saucebase.json). v3.6.0 is available.
+```
+
+If another package needs a newer version of the module, Composer stops with a conflict and changes nothing. Turn the module's updates on again, or keep the other package at its version too.
+
+:::warning
+You also miss security fixes. Read the module's release notes when Composer names a new version.
+
+If the version you stay at has a published security advisory, Composer refuses it and `composer update` stops, for your other packages too. Turn the module's updates on again to get the fixed version.
+:::
+
+To get updates again, turn them on and update the module. The new version is merged into your copy, so your changes are kept:
+
+```bash
+saucebase enable-updates blog   # or: php artisan saucebase:module-enable-updates blog
+composer update saucebase/blog
+php artisan saucebase:module-setup blog
+npm install && npm run build
+```
+
 ### Installer settings
 
 Set these in the `extra` section of your app's `composer.json`. You rarely need them.
