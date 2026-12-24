@@ -20,13 +20,14 @@ If your app runs in Docker, run the `php artisan` and `composer` commands below 
 The flaw is in reading ODS and XLSX files. Filament only writes them, for its Excel exports. If your app doesn't read spreadsheets from other people with OpenSpout, tell Composer to accept this one advisory:
 
 ```bash
-composer config policy.advisories.ignore-id PKSA-fzw3-cjhk-3239
+composer config --merge audit.ignore PKSA-fzw3-cjhk-3239
 ```
 
-Composer still blocks every other advisory. Once a Filament release accepts a fixed OpenSpout, remove the line and update:
+Composer still blocks every other advisory. Apps created with the `saucebase` CLI already have this setting.
+
+Once a Filament release accepts a fixed OpenSpout, open `composer.json`, delete `PKSA-fzw3-cjhk-3239` from `config` and update. It is under `audit`, or under `policy` in apps created with version 3.12.0 of the CLI:
 
 ```bash
-composer config --unset policy.advisories.ignore-id
 composer update
 ```
 
