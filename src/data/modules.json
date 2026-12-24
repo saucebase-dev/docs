@@ -293,6 +293,46 @@
       ]
     },
     {
+      "id": "cookie-consent",
+      "title": "Cookie Consent",
+      "color": "#b45309",
+      "logo": "lucide:cookie",
+      "badge": "new",
+      "href": "/modules/cookie-consent",
+      "dependencies": [],
+      "description": "Ask visitors before you use optional cookies, with one check for your scripts.",
+      "features": [
+        {
+          "icon": "lucide:cookie",
+          "name": "Banner",
+          "description": "A corner card, a bar or a simple notice",
+          "details": "A corner card, a bar or a simple notice"
+        },
+        {
+          "icon": "lucide:list-checks",
+          "name": "Categories",
+          "description": "Necessary, analytics and marketing",
+          "details": "Necessary, analytics and marketing"
+        },
+        {
+          "icon": "lucide:shield-check",
+          "name": "One Check",
+          "description": "The same answer in PHP and the browser",
+          "details": "The same answer in PHP and the browser"
+        },
+        {
+          "icon": "lucide:chart-line",
+          "name": "Google Consent Mode",
+          "description": "For Analytics, Tag Manager and Ads",
+          "details": "For Analytics, Tag Manager and Ads"
+        }
+      ],
+      "frameworks": [
+        "vue",
+        "react"
+      ]
+    },
+    {
       "id": "get-started",
       "title": "Get Started",
       "color": "#0d9488",
