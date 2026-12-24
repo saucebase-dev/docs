@@ -30,7 +30,7 @@ The Billing module sells your product with Stripe. You define plans, and the mod
 ## Installation
 
 ```bash
-php artisan saucebase:module-install billing
+saucebase add billing   # or: php artisan saucebase:module-install billing
 npm install && npm run build
 ```
 

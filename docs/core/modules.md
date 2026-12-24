@@ -16,13 +16,23 @@ See [Modules overview](../modules/index.md) for the list of modules. To write yo
 ## Installing a module
 
 ```bash
-php artisan saucebase:module-install blog
+saucebase add blog   # or: php artisan saucebase:module-install blog
 npm install && npm run build
 ```
 
-Install several at once by naming them all: `php artisan saucebase:module-install auth billing`. Run it with no name, in a terminal, to pick from a list of the modules on Packagist that your app does not have yet.
+Install several at once by naming them all: `saucebase add auth billing`. Run it with no name, in a terminal, to pick from a list of the modules on Packagist that your app does not have yet. On Windows, use the artisan command for the list.
 
 The module's frontend is built with the rest of your app, so run `npm install` and `npm run build` (or restart `npm run dev`) after every install.
+
+`saucebase add` is part of the [CLI](../getting-started/installation.md), from version 3.13. It runs your app's own `php artisan saucebase:module-install`, with the same options, so use whichever you prefer. Run it from the app's root folder. In a Docker app it runs in the `app` container, so start the containers first. It recognizes a Docker app by its `docker-compose.yml` and `DB_HOST=mysql` or `MAIL_HOST=mailpit` in `.env`. If you changed both values, run the artisan command in the container yourself:
+
+```bash
+docker compose exec app php artisan saucebase:module-install blog
+```
+
+:::tip
+If `saucebase add` is not found, update the CLI with `composer global update saucebase/installer`, or use the artisan command.
+:::
 
 ### What the install does
 
@@ -43,6 +53,8 @@ A patch that is already in your file is skipped. A patch that does not apply, us
 
 ### Install options
 
+Both commands take these options:
+
 | Option | Description |
 | --- | --- |
 | `--state=<state>` | Also seed a state, such as `showcase` (sample content). See [Seeding sample data](#seeding-sample-data). |
@@ -52,7 +64,7 @@ A patch that is already in your file is skipped. A patch that does not apply, us
 Some modules have install settings. Auth, for example, asks "Configure auth?". If you say yes, it asks about sign-up, the sign-in modal, emailed sign-in links, and passkeys. Set them up front with `--set`, which also works without a terminal (in CI or a script):
 
 ```bash
-php artisan saucebase:module-install auth --set=auth.registration_enabled=false
+saucebase add auth --set=auth.registration_enabled=false
 ```
 
 You can change these settings later in the admin panel.

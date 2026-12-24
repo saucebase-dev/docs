@@ -169,7 +169,7 @@ php artisan migrate --seed
 `saucebase:install` copies the starter UI, the admin panel and a few app files into your app, which owns them from then on. Then add the modules you want, starting with auth for the sign-in pages:
 
 ```bash
-php artisan saucebase:module-install auth
+saucebase add auth   # or: php artisan saucebase:module-install auth
 ```
 
 See [Modules](../core/modules.md) for more about installing modules.

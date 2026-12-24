@@ -26,7 +26,7 @@ The AI Chat module adds an AI assistant to your app at `/chat`. It is built on [
 ## Installation
 
 ```bash
-php artisan saucebase:module-install ai-chat
+saucebase add ai-chat   # or: php artisan saucebase:module-install ai-chat
 npm install && npm run build
 ```
 

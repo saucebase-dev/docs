@@ -28,7 +28,7 @@ What you get:
 ## Installation
 
 ```bash
-php artisan saucebase:module-install newsletter
+saucebase add newsletter   # or: php artisan saucebase:module-install newsletter
 npm install && npm run build
 ```
 

@@ -31,7 +31,7 @@ What you get:
 ## Installation
 
 ```bash
-php artisan saucebase:module-install blog
+saucebase add blog   # or: php artisan saucebase:module-install blog
 npm install && npm run build
 ```
 

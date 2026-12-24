@@ -7,7 +7,7 @@ description: Reference of the Saucebase artisan commands, the app's Composer and
 
 ## Introduction
 
-This page lists the commands a Saucebase app adds to a Laravel app: artisan commands from core and the module loader, the app's Composer and npm scripts, and the tasks in `Taskfile.yml`. Laravel's own commands (`migrate`, `test`, `queue:work`) work as usual and are not repeated here. The `saucebase` command that creates new apps (`saucebase new`) is covered in [Installation](../getting-started/installation.md).
+This page lists the commands a Saucebase app adds to a Laravel app: artisan commands from core and the module loader, the app's Composer and npm scripts, and the tasks in `Taskfile.yml`. Laravel's own commands (`migrate`, `test`, `queue:work`) work as usual and are not repeated here. The `saucebase` command that creates new apps (`saucebase new`) is covered in [Installation](../getting-started/installation.md). It also adds modules to one: `saucebase add <module>` is short for `php artisan saucebase:module-install <module>`.
 
 Run `php artisan <command> --help` for every option of a command.
 

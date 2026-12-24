@@ -34,7 +34,7 @@ The editor is a tool for you, the developer. It is not meant for your end users.
 ## Installation
 
 ```bash
-php artisan saucebase:module-install themes
+saucebase add themes   # or: php artisan saucebase:module-install themes
 npm install && npm run build
 ```
 

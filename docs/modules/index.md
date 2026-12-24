@@ -12,7 +12,7 @@ import ModuleGrid from '@site/src/components/ModuleGrid';
 A module is a feature you add to your Saucebase app with one command: sign-in, billing, a blog. It installs into your app's `modules/` folder with its pages, admin screens, and tests, on Vue or React. From then on, the code is yours to change. See [Installing and managing modules](../core/modules.md) to install, update, and remove them.
 
 ```bash
-php artisan saucebase:module-install blog
+saucebase add blog   # or: php artisan saucebase:module-install blog
 npm install && npm run build
 ```
 

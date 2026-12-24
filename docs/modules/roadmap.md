@@ -29,7 +29,7 @@ What you get:
 ## Installation
 
 ```bash
-php artisan saucebase:module-install roadmap
+saucebase add roadmap   # or: php artisan saucebase:module-install roadmap
 npm install && npm run build
 ```
 

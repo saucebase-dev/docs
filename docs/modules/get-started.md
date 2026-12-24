@@ -24,7 +24,7 @@ You do not need to sign in to see the guide, and it does not need the Auth modul
 ## Installation
 
 ```bash
-php artisan saucebase:module-install get-started
+saucebase add get-started   # or: php artisan saucebase:module-install get-started
 npm install && npm run build
 ```
 
