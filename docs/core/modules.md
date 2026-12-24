@@ -20,11 +20,15 @@ saucebase add blog   # or: php artisan saucebase:module-install blog
 npm install && npm run build
 ```
 
-Install several at once by naming them all: `saucebase add auth billing`. Run it with no name, in a terminal, to pick from a list of the modules on Packagist that your app does not have yet.
+Install several at once by naming them all: `saucebase add auth billing`. Run it with no name, in a terminal, to pick from a list of the modules on Packagist that your app does not have yet. On Windows, use the artisan command for the list.
 
 The module's frontend is built with the rest of your app, so run `npm install` and `npm run build` (or restart `npm run dev`) after every install.
 
-`saucebase add` is part of the [CLI](../getting-started/installation.md), from version 3.13. It runs your app's own `php artisan saucebase:module-install`, with the same options, so use whichever you prefer. Run it from the app's root folder. In a Docker app it runs in the `app` container, so start the containers first.
+`saucebase add` is part of the [CLI](../getting-started/installation.md), from version 3.13. It runs your app's own `php artisan saucebase:module-install`, with the same options, so use whichever you prefer. Run it from the app's root folder. In a Docker app it runs in the `app` container, so start the containers first. It recognizes a Docker app by its `docker-compose.yml` and `DB_HOST=mysql` or `MAIL_HOST=mailpit` in `.env`. If you changed both values, run the artisan command in the container yourself:
+
+```bash
+docker compose exec app php artisan saucebase:module-install blog
+```
 
 :::tip
 If `saucebase add` is not found, update the CLI with `composer global update saucebase/installer`, or use the artisan command.

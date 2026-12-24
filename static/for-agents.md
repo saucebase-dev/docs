@@ -45,7 +45,7 @@ php artisan boost:update
 - Read `saucebase.json` before writing frontend code. Write Vue 3 (`<script setup>`) or React (`.tsx`, hooks) to match. Never both.
 - Check `modules/` before building a feature: it may already exist in an installed module.
 - Module code in `modules/<name>/` is the app's own code. Edit it there.
-- Add a module with `php artisan saucebase:module-install <name>` (`saucebase add <name>` is the short form, when the `saucebase` CLI is installed), then `npm install && npm run build`. Never copy module files by hand.
+- Add a module with `php artisan saucebase:module-install <name>` (`saucebase add <name>` is the short form, with the `saucebase` CLI 3.13 or later), then `npm install && npm run build`. Never copy module files by hand.
 - Remove a module with `php artisan saucebase:module-remove <name>`, then `npm install && npm run build`. Never delete its folder by hand.
 - Create a module with `php artisan saucebase:recipe <Name>`.
 - Check permissions, never role names (`can('manage blog')`, not `hasRole('admin')`).
