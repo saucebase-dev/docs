@@ -15,21 +15,13 @@ If your app runs in Docker, run the `php artisan` and `composer` commands below 
 
 ### Composer refuses `openspout/openspout` because of a security advisory
 
-`composer require saucebase/core` and `composer update` can stop with "Your requirements could not be resolved" and name `openspout/openspout` and the advisory `PKSA-fzw3-cjhk-3239`. The admin panel's library, Filament, needs OpenSpout 4, and the fix for this advisory is only in OpenSpout 5.
-
-The flaw is in reading ODS and XLSX files. Filament only writes them, for its Excel exports. If your app doesn't read spreadsheets from other people with OpenSpout, tell Composer to accept this one advisory:
+This was advisory `PKSA-fzw3-cjhk-3239`, fixed in OpenSpout 4.33.1. Update it:
 
 ```bash
-composer config --merge audit.ignore PKSA-fzw3-cjhk-3239
+composer update openspout/openspout
 ```
 
-Composer still blocks every other advisory. Apps created with the `saucebase` CLI already have this setting.
-
-Once a Filament release accepts a fixed OpenSpout, open `composer.json`, delete `PKSA-fzw3-cjhk-3239` from `config` and update. It is under `audit`, or under `policy` in apps created with version 3.12.0 of the CLI:
-
-```bash
-composer update
-```
+Apps created in late December 2026 may also tell Composer to ignore this advisory. Delete `PKSA-fzw3-cjhk-3239` from `config` in your `composer.json`, under `audit` or `policy`, so Composer warns you again.
 
 ## Installing modules
 
