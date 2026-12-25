@@ -207,7 +207,7 @@ You also miss security fixes. Read the module's release notes when Composer name
 If the version you stay at has a published security advisory, Composer refuses it and `composer update` stops, for your other packages too. Turn the module's updates on again to get the fixed version.
 :::
 
-To get updates again, turn them on and update the module. The new version is merged into your copy, so your changes are kept:
+To get updates again, turn them on and update the module. The new version is merged into your copy, as in [any update](#how-your-changes-are-kept):
 
 ```bash
 saucebase enable-updates blog   # or: php artisan saucebase:module-enable-updates blog
@@ -215,6 +215,8 @@ composer update saucebase/blog
 php artisan saucebase:module-setup blog
 npm install && npm run build
 ```
+
+If Composer still keeps the old version, the new one may need newer versions of other packages. Let it update those too: `composer update saucebase/blog -W`.
 
 ### Installer settings
 
