@@ -47,6 +47,7 @@ php artisan boost:update
 - Module code in `modules/<name>/` is the app's own code. Edit it there.
 - Add a module with `php artisan saucebase:module-install <name>` (`saucebase add <name>` is the short form, with the `saucebase` CLI 3.13 or later), then `npm install && npm run build`. Never copy module files by hand.
 - Remove a module with `php artisan saucebase:module-remove <name>`, then `npm install && npm run build`. Never delete its folder by hand.
+- `skip-updates` in `saucebase.json` lists modules the developer keeps at their version. Do not take one off the list, or update it another way, unless asked.
 - Create a module with `php artisan saucebase:recipe <Name>`.
 - Check permissions, never role names (`can('manage blog')`, not `hasRole('admin')`).
 - Send signed-in users to `route('home')` or `Home::url(...)`, never `route('dashboard')`.

@@ -49,7 +49,7 @@ my-app/
 ├── vendor/                          # saucebase/core lives here
 ├── .env.e2e                         # The E2E test environment
 ├── playwright.config.ts
-├── saucebase.json                   # Project settings: framework, template, SSR
+├── saucebase.json                   # Project settings: framework, template, SSR, skipped updates
 ├── Taskfile.yml                     # Shortcuts for common commands
 ├── components.json                  # shadcn settings
 ├── composer.json
@@ -116,7 +116,7 @@ Records the frontend framework the app was installed with:
 
 Modules read it to install their Vue or React files. Do not change `framework` by hand: the starter UI in `resources/js` was installed for this framework.
 
-Two more keys can appear. `template` names the template this app builds, such as `"template": "chat"`. `saucebase:recipe` sets it when you start building a template. An app installed from a template does not have this key. `"ssr": false` turns server-side rendering off for every page. See [Templates](../core/templates.md) and [SSR](../core/ssr.md).
+Three more keys can appear. `template` names the template this app builds, such as `"template": "chat"`. `saucebase:recipe` sets it when you start building a template. An app installed from a template does not have this key. `"ssr": false` turns server-side rendering off for every page. `skip-updates` lists the modules that `composer update` leaves at their version. See [Modules](../core/modules.md#turning-a-modules-updates-off), [Templates](../core/templates.md), and [SSR](../core/ssr.md).
 
 ### `composer.json`
 
