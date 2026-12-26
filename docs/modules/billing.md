@@ -299,7 +299,14 @@ Each change sends the account owner an email:
 
 The map lives in `notifications` in `modules/billing/config/config.php`. Remove an entry to stop an email, or point it at your own notification class. Your class gets the event's subscription or payment as its only constructor argument; the easy way is to extend the class you replace.
 
-The events are in `Modules\Billing\Events`. Besides the ones above, `CheckoutCompleted`, `InvoicePaid`, `PaymentFailed` and `PaymentRefunded` fire too. Listen to them like any Laravel event, for example to provision something after a purchase.
+The events are in `Modules\Billing\Events`. Besides the ones above, `CheckoutCompleted`, `InvoicePaid`, `PaymentFailed` and `PaymentRefunded` fire too, and two that follow what a customer does:
+
+| Event | When | Carries |
+| --- | --- | --- |
+| `CheckoutStarted` | A buyer is sent to the payment provider, again each time they come back to the same checkout | `$checkoutSession`, `$buyer` |
+| `SubscriptionCancellationRequested` | A customer cancels in your app. `SubscriptionCancelled` follows when the subscription ends. | `$subscription` |
+
+Listen to them like any Laravel event, for example to provision something after a purchase.
 
 ## Customizing
 

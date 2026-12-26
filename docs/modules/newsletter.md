@@ -209,6 +209,18 @@ Newsletter::unsubscribe('jane@example.com');
 
 The field names are the provider's own. The example uses Brevo's.
 
+### Events
+
+`Modules\Newsletter\Events\NewsletterSubscribed` fires each time the provider accepts a signup, after the confirmation when **Double opt-in** is on. It carries the `$email`. Someone who signs up again fires it again. Listen to it like any Laravel event, for example to count signups in your analytics:
+
+```php
+use Modules\Newsletter\Events\NewsletterSubscribed;
+
+Event::listen(NewsletterSubscribed::class, function (NewsletterSubscribed $event) {
+    // $event->email
+});
+```
+
 ## Customizing
 
 The module is yours to change:
