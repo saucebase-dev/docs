@@ -60,6 +60,7 @@ Some modules need keys from outside services. Add them when you install the modu
 | [Auth](../modules/auth.md) | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` for social login. The callback URL is your `APP_URL` followed by `/auth/socialite/google/callback` or `/auth/socialite/github/callback`. Turn the provider on under **Settings → Authentication**. |
 | [Billing](../modules/billing.md) | `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET` |
 | [AI Chat](../modules/ai-chat.md) | A provider key such as `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` or `GEMINI_API_KEY`, or set it under **Settings → AI chat**. `AI_CHAT_TEST_MODE=true` answers with demo replies, so you can try it without a key. Test mode never runs in production. |
+| [Changelog](../modules/changelog.md) | `CHANGELOG_GITHUB_TOKEN` for private repositories, `CHANGELOG_GITHUB_WEBHOOK_SECRET` to receive releases from GitHub right away. Both are optional. |
 | [Themes](../modules/themes.md) | `THEMES_ENABLED` and `THEMES_WRITABLE`, both on only in the `local` environment by default |
 
 The other public modules need no keys. Each module page lists all of its settings.
