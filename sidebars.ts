@@ -46,6 +46,7 @@ const sidebars: SidebarsConfig = {
       doc('modules/ai-chat', 'AI Chat', 'message-square'),
       doc('modules/announcements', 'Announcements', 'megaphone'),
       doc('modules/blog', 'Blog', 'newspaper'),
+      doc('modules/changelog', 'Changelog', 'sparkles'),
       doc('modules/roadmap', 'Roadmap', 'map'),
       doc('modules/coming-soon', 'Coming Soon', 'hourglass'),
       doc('modules/cookie-consent', 'Cookie Consent', 'cookie'),

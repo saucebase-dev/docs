@@ -25,6 +25,7 @@ npm install && npm run build
 | [Auth](./auth.md) | Login, registration, social login, passkeys, magic links, and user admin |
 | [Billing](./billing.md) | Stripe checkout, subscriptions, trials, invoices, and plan limits |
 | [Blog](./blog.md) | Posts, categories, tags, scheduling, RSS, and SEO |
+| [Changelog](./changelog.md) | A public page of what shipped, with GitHub releases imported as drafts you publish |
 | [Coming Soon](./coming-soon.md) | A Coming Soon page for visitors until you launch, while admins see the real site |
 | [Cookie Consent](./cookie-consent.md) | A cookie banner with categories, one consent check for your scripts, and Google Consent Mode |
 | [Get Started](./get-started.md) | A setup guide for a new app, with first steps that tick themselves, shown on your machine only |

@@ -48,7 +48,7 @@ docs/
 
 Getting Started → Core → Modules → Templates → Development → Reference
 
-Only **public** repos get pages (modules: ai-chat, announcements, auth, billing, blog,
+Only **public** repos get pages (modules: ai-chat, announcements, auth, billing, blog, changelog,
 coming-soon, cookie-consent, get-started, newsletter, roadmap, themes; templates: chat). Private ones (tenancy, api-tokens,
 packages, notes, uptime) are not documented here.
 
