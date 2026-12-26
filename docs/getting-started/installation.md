@@ -46,7 +46,7 @@ composer global require saucebase/installer
 saucebase new my-app
 ```
 
-Make sure Composer's global `bin` folder is on your `PATH`. `composer global config bin-dir --absolute` prints it. When a newer CLI is released, `saucebase new` offers to update itself before it starts.
+Make sure Composer's global `bin` folder is on your `PATH`. `composer global config bin-dir --absolute` prints it. To update the CLI, run `saucebase update`. `saucebase new` also offers to update it before it starts, when a newer one is released.
 
 ### What `saucebase new` asks
 
