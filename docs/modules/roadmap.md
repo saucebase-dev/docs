@@ -122,6 +122,16 @@ A merge cannot be undone.
 
 Public items are added to your app's `/sitemap.xml`. See [Routing](../core/routing.md).
 
+### Events
+
+The module fires these Laravel events, in `Modules\Roadmap\Events`, for your own listeners:
+
+| Event | When | Carries |
+| --- | --- | --- |
+| `ItemVoted` | A user votes, or takes the vote back | `$item`, `$user`, `$voted` (`false` when taken back) |
+| `CommentPosted` | A user posts a comment | `$comment` |
+| `StatusChanged` | An item moves to another status, except when a merge closes it | `$item` |
+
 ## Customizing
 
 The module is yours to change. Its pages, `Index` and `Show`, are in `modules/roadmap/resources/js/pages/`. Its components are in `modules/roadmap/resources/js/components/`: `ItemCard`, `ItemDetail` (the item, shared by the panel and the full page), and `VoteButton`.
