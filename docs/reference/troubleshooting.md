@@ -21,8 +21,6 @@ This was advisory `PKSA-fzw3-cjhk-3239`, fixed in OpenSpout 4.33.1. Update it:
 composer update openspout/openspout
 ```
 
-Apps created in late December 2026 may also tell Composer to ignore this advisory. Delete `PKSA-fzw3-cjhk-3239` from `config` in your `composer.json`, under `audit` or `policy`, so Composer warns you again.
-
 ## Installing modules
 
 ### `npm ci` says the lockfile is out of date
