@@ -253,6 +253,46 @@
       "dependencies": []
     },
     {
+      "id": "changelog",
+      "title": "Changelog",
+      "description": "A public page of what shipped, with GitHub releases imported as drafts you publish.",
+      "color": "#7c3aed",
+      "logo": "lucide:sparkles",
+      "badge": "new",
+      "href": "/modules/changelog",
+      "frameworks": [
+        "vue",
+        "react"
+      ],
+      "features": [
+        {
+          "icon": "lucide:history",
+          "name": "Timeline",
+          "description": "New, improved and fixed, with the date in view",
+          "details": "New, improved and fixed, with the date in view"
+        },
+        {
+          "icon": "lucide:image",
+          "name": "Cover Images",
+          "description": "Optional for each entry",
+          "details": "Optional for each entry"
+        },
+        {
+          "icon": "lucide:github",
+          "name": "GitHub Releases",
+          "description": "Drafts once a day, or within seconds",
+          "details": "Drafts once a day, or within seconds"
+        },
+        {
+          "icon": "lucide:layout-dashboard",
+          "name": "Admin Panel",
+          "description": "Write, schedule and publish entries",
+          "details": "Write, schedule and publish entries"
+        }
+      ],
+      "dependencies": []
+    },
+    {
       "id": "coming-soon",
       "title": "Coming Soon",
       "color": "#f59e0b",
