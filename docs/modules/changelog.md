@@ -89,7 +89,7 @@ An imported entry keeps the date of its release. Clear the publish date if you w
 
 A release is imported once. Importing again never changes your edits, and an entry you deleted doesn't come back.
 
-:::warning
+:::danger
 The public page never shows which repository an entry came from, but the text can still name it. Read a draft from a private repository before you publish it.
 :::
 
