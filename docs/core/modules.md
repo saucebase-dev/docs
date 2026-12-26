@@ -69,6 +69,21 @@ saucebase add auth --set=auth.registration_enabled=false
 
 You can change these settings later in the admin panel.
 
+### When a module needs a newer core
+
+A module can need a newer version of Saucebase core than your app has. From core 3.10, the install then says which version it needs and asks "Update core too?":
+
+- **Yes** updates core and the packages its new version needs, within the limits in your `composer.json`, then installs the module.
+- **No**, the default, changes nothing.
+
+Without a terminal (in CI or a script), it stops and prints the command to run first:
+
+```bash
+composer update saucebase/core --with-all-dependencies --minimal-changes
+```
+
+Like any update, do this in development with your work committed, and test your app before you deploy.
+
 ### When a step fails
 
 If migrating, seeding, or the module's own steps fail, the command stops and prints a command to run once you fix the problem. Run that exact command: it starts like this, and keeps the options you gave.
