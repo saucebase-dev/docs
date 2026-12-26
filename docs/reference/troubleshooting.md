@@ -11,16 +11,6 @@ This page lists problems people often hit in a Saucebase app, with the fix for e
 
 If your app runs in Docker, run the `php artisan` and `composer` commands below inside the container (`docker compose exec app php artisan …`). Tests are the exception: run them on your machine (see [Testing](../development/testing.md)).
 
-## Installing with Composer
-
-### Composer refuses `openspout/openspout` because of a security advisory
-
-This was advisory `PKSA-fzw3-cjhk-3239`, fixed in OpenSpout 4.33.1. Update it:
-
-```bash
-composer update openspout/openspout
-```
-
 ## Installing modules
 
 ### `npm ci` says the lockfile is out of date
