@@ -1,6 +1,15 @@
-import { themes as prismThemes } from 'prism-react-renderer';
+import { themes as prismThemes, type PrismTheme } from 'prism-react-renderer';
 import type { Config } from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
+
+// The stock code themes, with the colors too faint to read (under 4.5:1) replaced.
+const withColors = (theme: PrismTheme, colors: Record<string, string>): PrismTheme => ({
+  ...theme,
+  styles: theme.styles.map(({ types, style }) => ({
+    types,
+    style: { ...style, color: colors[style.color ?? ''] ?? style.color },
+  })),
+});
 
 const config: Config = {
   title: 'Saucebase',
@@ -169,7 +178,7 @@ const config: Config = {
       ],
     },
     footer: {
-      style: 'dark',
+      style: 'light',
       links: [
         {
           title: 'Docs',
@@ -218,8 +227,14 @@ const config: Config = {
       copyright: `Copyright © ${new Date().getFullYear()} Sauce Base. Built with Docusaurus.`,
     },
     prism: {
-      theme: prismThemes.github,
-      darkTheme: prismThemes.dracula,
+      theme: withColors(prismThemes.github, {
+        '#999988': '#6a737d',
+        '#e3116c': '#c50f5d',
+        '#36acaa': '#1f7a78',
+        '#00a4db': '#0077a3',
+        '#d73a49': '#c9303f',
+      }),
+      darkTheme: withColors(prismThemes.dracula, { 'rgb(98, 114, 164)': '#8b9bd0' }),
       additionalLanguages: ['php', 'bash', 'typescript', 'json', 'yaml', 'markdown', 'diff'],
     },
     colorMode: {
