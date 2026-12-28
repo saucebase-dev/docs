@@ -25,6 +25,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the sitemap's lastmod comes from the git history
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -37,6 +39,9 @@ jobs:
 
       - name: Build website
         run: npm run build
+
+      - name: Check the sitemap, canonicals and robots.txt
+        run: npm run check:seo
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

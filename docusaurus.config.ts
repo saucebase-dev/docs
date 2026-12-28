@@ -41,6 +41,9 @@ const config: Config = {
   // Set the /<baseUrl>/ pathname under which your site is served
   // Served at the root of docs.saucebase.dev (Laravel Cloud static site)
   baseUrl: '/',
+  // GitHub Pages serves each page with the slash and redirects the address without it,
+  // so links, canonicals and the sitemap name the one it serves.
+  trailingSlash: true,
 
   // GitHub pages deployment config.
   // If you aren't using GitHub pages, you don't need these.
@@ -122,6 +125,11 @@ const config: Config = {
           editUrl: 'https://github.com/saucebase-dev/docs/tree/main/',
         },
         blog: false, // Disable blog
+        sitemap: {
+          // The last commit's date, so the build needs the full git history.
+          lastmod: 'date',
+          ignorePatterns: ['/search/**'],
+        },
         theme: {
           customCss: './src/css/custom.css',
         },
