@@ -27,6 +27,8 @@ The Billing module sells your product with Stripe. You define plans, and the mod
 
 <Screenshot src="modules/billing/pricing" alt="The pricing page" />
 
+For a quick look with screenshots, see the [Billing module](https://saucebase.dev/modules/saucebase/billing) on saucebase.dev.
+
 ## Installation
 
 ```bash

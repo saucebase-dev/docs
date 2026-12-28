@@ -23,6 +23,8 @@ What you get:
 
 <Screenshot src="modules/coming-soon/coming-soon" alt="The Coming Soon page" />
 
+For a quick look with screenshots, see the [Coming Soon module](https://saucebase.dev/modules/saucebase/coming-soon) on saucebase.dev.
+
 ## Installation
 
 ```bash

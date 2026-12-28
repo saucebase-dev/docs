@@ -25,6 +25,8 @@ The Auth module signs people in and manages who they are. Most other modules nee
 
 <Screenshot src="modules/auth/auth-login" alt="The sign-in page" />
 
+For a quick look with screenshots, see the [Auth module](https://saucebase.dev/modules/saucebase/auth) on saucebase.dev.
+
 ## Installation
 
 ```bash

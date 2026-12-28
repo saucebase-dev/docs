@@ -25,6 +25,8 @@ What you get:
 - **A subscriber count** on the admin dashboard (Brevo only)
 - **Vue and React**
 
+For a quick look with screenshots, see the [Newsletter module](https://saucebase.dev/modules/saucebase/newsletter) on saucebase.dev.
+
 ## Installation
 
 ```bash

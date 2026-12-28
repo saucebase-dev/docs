@@ -23,6 +23,8 @@ The AI Chat module adds an AI assistant to your app at `/chat`. It is built on [
 
 <Screenshot src="modules/ai-chat/chat-conversation" alt="A chat conversation" />
 
+For a quick look with screenshots, see the [AI Chat module](https://saucebase.dev/modules/saucebase/ai-chat) on saucebase.dev.
+
 ## Installation
 
 ```bash
