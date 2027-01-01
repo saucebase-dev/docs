@@ -20,6 +20,8 @@ What you get:
 - **Scheduling**: pick a future date and the entry appears by itself
 - **Vue and React**
 
+For a quick look with screenshots, see the [Changelog module](https://saucebase.dev/modules/saucebase/changelog) on saucebase.dev.
+
 ## Installation
 
 ```bash

@@ -21,6 +21,8 @@ A template is installed once, into a new app. From then on the code is yours. [T
 
 <Screenshot src="templates/chat/chat-conversation" alt="The chat template" />
 
+For a quick look with screenshots, see the [Chat template](https://saucebase.dev/templates/saucebase/chat) on saucebase.dev.
+
 ## Installation
 
 ```bash

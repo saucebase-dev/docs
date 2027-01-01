@@ -21,6 +21,8 @@ What you get:
 
 You do not need to sign in to see the guide, and it does not need the Auth module.
 
+For a quick look with screenshots, see the [Get Started module](https://saucebase.dev/modules/saucebase/get-started) on saucebase.dev.
+
 ## Installation
 
 ```bash

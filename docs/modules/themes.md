@@ -31,6 +31,8 @@ The editor is a tool for you, the developer. It is not meant for your end users.
 
 <Screenshot src="modules/themes/theme-editor-home" alt="The theme editor open on the home page" />
 
+For a quick look with screenshots, see the [Themes module](https://saucebase.dev/modules/saucebase/themes) on saucebase.dev.
+
 ## Installation
 
 ```bash

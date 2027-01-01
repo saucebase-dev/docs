@@ -26,6 +26,8 @@ What you get:
 
 <Screenshot src="modules/roadmap/roadmap" alt="The public roadmap board" />
 
+For a quick look with screenshots, see the [Roadmap module](https://saucebase.dev/modules/saucebase/roadmap) on saucebase.dev.
+
 ## Installation
 
 ```bash

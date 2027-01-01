@@ -28,6 +28,8 @@ What you get:
 
 <Screenshot src="modules/blog/blog" alt="The blog index page" />
 
+For a quick look with screenshots, see the [Blog module](https://saucebase.dev/modules/saucebase/blog) on saucebase.dev.
+
 ## Installation
 
 ```bash

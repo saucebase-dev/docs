@@ -25,6 +25,8 @@ What you get:
 
 <Screenshot src="modules/announcements/banner" alt="An announcement banner at the top of the page" />
 
+For a quick look with screenshots, see the [Announcements module](https://saucebase.dev/modules/saucebase/announcements) on saucebase.dev.
+
 ## Installation
 
 ```bash

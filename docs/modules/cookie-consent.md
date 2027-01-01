@@ -25,6 +25,8 @@ What you get:
 The module doesn't find trackers by itself. Mark every script that needs permission, as shown in [Blocking a script until consent](#blocking-a-script-until-consent), or start it from your code. A tracker you don't mark runs before the visitor answers.
 :::
 
+For a quick look with screenshots, see the [Cookie Consent module](https://saucebase.dev/modules/saucebase/cookie-consent) on saucebase.dev.
+
 ## Installation
 
 ```bash

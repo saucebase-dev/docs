@@ -21,6 +21,11 @@ for (const entry of entries) {
   if (!path.endsWith('/')) problems.push(`${url} redirects: no trailing slash`);
   else if (canonical !== url) problems.push(`${url} has the canonical ${canonical}`);
   if (path.startsWith('/search')) problems.push(`${url} is the search page, not content`);
+  // Each module and template page leads to its page on the website.
+  const [, kind, slug] = path.match(/^\/(modules|templates)\/([^/]+)\/$/) ?? [];
+  if (slug && !read(`${path}index.html`).includes(`https://saucebase.dev/${kind}/saucebase/${slug}`)) {
+    problems.push(`${url} does not link to its page on saucebase.dev`);
+  }
   if (!entry.includes('<lastmod>')) problems.push(`${url} has no lastmod`);
 }
 
