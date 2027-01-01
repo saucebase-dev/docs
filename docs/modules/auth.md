@@ -286,7 +286,7 @@ While you impersonate, a badge with the user's avatar shows in the bottom-right 
 ![Expanded impersonation card with the stop button and recent users](</screenshot/impersonation/impersonation-alert-open.jpeg>)
 
 - **Stop Impersonation** takes you back to your own account.
-- While you impersonate, you cannot add a passkey to the user's account.
+- While you impersonate, you cannot add a passkey or connect a social login to the user's account.
 - The recent list lives in the session, so it clears when you sign out.
 
 In your own frontend code, the shared `impersonation` prop holds `user`, `route` (the URL that stops impersonation), `label` and `recent`.
