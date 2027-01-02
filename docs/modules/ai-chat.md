@@ -114,6 +114,8 @@ Every provider call goes to a demo provider. The picker offers the demos (`Demo:
 
 Every chat route needs a signed-in user, and users only see their own conversations. A chat opens on its newest 50 messages and loads older ones as the user scrolls up.
 
+A user can send 20 messages a minute, with or without the Billing module. To change this, edit the `ai-chat` rate limiter in `modules/ai-chat/src/Providers/AiChatServiceProvider.php`.
+
 ### Tools
 
 The assistant has three tools:
@@ -140,6 +142,7 @@ How the limits work:
 - Usage resets on the 1st of each month.
 - From 80% of the limit, a bar above the message box shows the usage. At the limit, sending is turned off until next month, with a link to Billing's pricing page.
 - At the image limit, the assistant tells the user instead of drawing.
+- A message counts when it is sent, and an image when it is drawn. Deleting a chat does not give them back. If the reply or the image fails, it does not count.
 - Without the Billing module, everything is unlimited.
 
 To read a user's limit in your own code, use `Modules\AiChat\Usage`:
